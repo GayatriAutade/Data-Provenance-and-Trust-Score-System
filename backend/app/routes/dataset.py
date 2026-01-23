@@ -11,6 +11,7 @@ from ..schemas.dataset import DatasetResponse
 from ..utils.auth_utils import get_current_user
 from ..utils.hash_generator import generate_file_hash
 from ..utils.diff_utils import get_diff_summary
+from ..utils.trust_score import calculate_trust_score
 import os
 import shutil
 from datetime import datetime, timezone
@@ -454,8 +455,17 @@ def verify_dataset(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Verify if dataset has been tampered with"""
-    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
+    """Verify if dataset has been tampered with - Owner only"""
+    dataset = db.query(Dataset).filter(
+        Dataset.id == dataset_id,
+        Dataset.user_id == current_user.id
+    ).first()
+    
+    if not dataset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dataset not found or you are not the owner"
+        )
     
     try:
         # Read current file and calculate its hash
@@ -512,3 +522,38 @@ def download_dataset(
         filename=dataset.original_filename,
         media_type='application/octet-stream'
     )
+
+@router.get("/{dataset_id}/trust-score")
+def get_dataset_trust_score(
+    dataset_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get the trust score for a dataset"""
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
+    
+    # Get verification data (we can call the verify logic here or reuse it)
+    try:
+        with open(dataset.file_path, "rb") as f:
+            file_content = f.read()
+        current_hash = generate_file_hash(file_content)
+        is_authentic = current_hash == dataset.file_hash
+        verify_data = {"is_authentic": is_authentic}
+    except Exception:
+        verify_data = {"is_authentic": False}
+        
+    # Get all versions
+    versions = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id
+    ).order_by(DatasetVersion.version_number.desc()).all()
+    
+    # Calculate score
+    score_result = calculate_trust_score(dataset, versions, verify_data)
+    
+    return {
+        "dataset_id": dataset_id,
+        "score": score_result["overall"],
+        "level": score_result["level"],
+        "factors": score_result["factors"],
+        "is_authentic": verify_data["is_authentic"]
+    }

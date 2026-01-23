@@ -127,30 +127,3 @@ function hideSpinner() {
         spinner.style.display = 'none';
     }
 }
-
-function formatDateTime(dateString) {
-    if (!dateString) return 'N/A';
-    try {
-        let normalizedDateString = dateString;
-        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
-            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
-                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
-            }
-        }
-        
-        const date = new Date(normalizedDateString);
-        if (isNaN(date.getTime())) return dateString;
-        
-        return date.toLocaleString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: true
-        });
-    } catch (e) {
-        return dateString;
-    }
-}

@@ -28,11 +28,14 @@ async function loadReportData() {
         }
 
         // Fetch dataset info, versions, and verification status
-        const [datasetResponse, versionsResponse, verifyResponse] = await Promise.all([
+        const [datasetResponse, versionsResponse, trustResponse, verifyResponse] = await Promise.all([
             fetch(`/datasets/${currentDatasetId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }),
             fetch(`/datasets/${currentDatasetId}/versions`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }),
+            fetch(`/datasets/${currentDatasetId}/trust-score`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }),
             fetch(`/datasets/${currentDatasetId}/verify`, {
@@ -40,12 +43,13 @@ async function loadReportData() {
             })
         ]);
 
-        if (!datasetResponse.ok || !verifyResponse.ok) {
+        if (!datasetResponse.ok || !trustResponse.ok || !verifyResponse.ok) {
             throw new Error('Failed to load dataset data');
         }
 
         globalData.dataset = await datasetResponse.json();
         globalData.versions = versionsResponse.ok ? await versionsResponse.json() : [];
+        globalData.trustData = await trustResponse.json();
         globalData.verifyData = await verifyResponse.json();
 
         renderReport();
@@ -60,11 +64,11 @@ async function loadReportData() {
 }
 
 function renderReport() {
-    const { dataset, versions, verifyData } = globalData;
+    const { dataset, versions, trustData, verifyData } = globalData;
     populateDatasetInput(dataset);
     populateLoggedActions(dataset, versions, verifyData);
     populateTimeline(dataset, versions, verifyData);
-    updateTrustScore(dataset, versions, verifyData);
+    updateTrustScore(trustData);
     updateIntegrityValidation(verifyData);
 }
 
@@ -178,68 +182,9 @@ function populateTimeline(dataset, versions, verifyData) {
     }
 }
 
-function updateTrustScore(dataset, versions, verifyData) {
-    let score = 0;
-    const factors = {};
-
-    // Factor 1: Authenticity (0-25 points)
-    factors.authenticity = verifyData.is_authentic ? 25 : 0;
-    score += factors.authenticity;
-
-    // Factor 2: Version History Stability (0-25 points)
-    const versionCount = versions.length || 1;
-    if (versionCount <= 2) {
-        factors.version = 25;
-    } else if (versionCount <= 5) {
-        factors.version = 20;
-    } else if (versionCount <= 10) {
-        factors.version = 15;
-    } else {
-        factors.version = Math.max(5, 25 - (versionCount - 10) * 2);
-    }
-    score += factors.version;
-
-    // Factor 3: Data Age/Recency (0-25 points)
-    const uploadDate = new Date(dataset.upload_date);
-    const daysSinceUpload = (new Date() - uploadDate) / (1000 * 60 * 60 * 24);
-    
-    if (daysSinceUpload <= 7) {
-        factors.age = 25;
-    } else if (daysSinceUpload <= 30) {
-        factors.age = 23;
-    } else if (daysSinceUpload <= 90) {
-        factors.age = 20;
-    } else if (daysSinceUpload <= 365) {
-        factors.age = 15;
-    } else {
-        factors.age = 10;
-    }
-    score += factors.age;
-
-    // Factor 4: File Size Consistency (0-25 points)
-    const fileSizeMB = dataset.file_size / (1024 * 1024);
-    if (fileSizeMB > 100) {
-        factors.size = 10;
-    } else if (fileSizeMB > 50) {
-        factors.size = 15;
-    } else if (fileSizeMB > 10) {
-        factors.size = 20;
-    } else {
-        factors.size = 25;
-    }
-    score += factors.size;
-
-    // Bonus
-    if (versions.length > 1) {
-        const lastVersion = versions[versions.length - 1];
-        const lastModDate = new Date(lastVersion.created_at);
-        const daysSinceModified = (new Date() - lastModDate) / (1000 * 60 * 60 * 24);
-        if (daysSinceModified > 30) {
-            score = Math.min(100, score + 5);
-        }
-    }
-
-    score = Math.round(score);
+function updateTrustScore(trustData) {
+    const score = trustData.score;
+    const status = trustData.level;
     
     const scoreValue = document.querySelector('.score-value');
     const scoreStatus = document.querySelector('.score-status');
@@ -247,17 +192,12 @@ function updateTrustScore(dataset, versions, verifyData) {
     
     if (scoreValue) scoreValue.textContent = score;
     
-    let status = 'CRITICAL';
     let color = '#f44336';
-    
-    if (score >= 75) {
-        status = 'HIGH';
+    if (status === 'HIGH') {
         color = '#4caf50';
-    } else if (score >= 50) {
-        status = 'MODERATE';
+    } else if (status === 'MODERATE') {
         color = '#ffeb3b';
-    } else if (score >= 25) {
-        status = 'LOW';
+    } else if (status === 'LOW') {
         color = '#ff9800';
     }
     
@@ -576,43 +516,3 @@ function setupEventListeners() {
     }
 }
 
-function formatDate(dateString) {
-    if (!dateString) return 'N/A';
-    try {
-        let normalizedDateString = dateString;
-        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
-            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
-                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
-            }
-        }
-        const date = new Date(normalizedDateString);
-        return isNaN(date.getTime()) ? dateString : date.toLocaleString();
-    } catch (e) {
-        return dateString;
-    }
-}
-
-function formatTime(dateString) {
-    if (!dateString) return 'N/A';
-    try {
-        let normalizedDateString = dateString;
-        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
-            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
-                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
-            }
-        }
-        const date = new Date(normalizedDateString);
-        if (isNaN(date.getTime())) return dateString;
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-        return dateString;
-    }
-}
-
-function formatFileSize(bytes) {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-}

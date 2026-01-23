@@ -78,3 +78,54 @@ function removeAuthToken() {
 function isAuthenticated() {
     return !!getAuthToken();
 }
+
+// Global utility functions
+function formatDateTime(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        if (isNaN(date.getTime())) return dateString;
+        return date.toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+    } catch (e) {
+        return dateString;
+    }
+}
+
+function formatTime(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        if (isNaN(date.getTime())) return dateString;
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+        return dateString;
+    }
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}

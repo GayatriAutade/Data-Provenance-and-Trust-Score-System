@@ -41,30 +41,32 @@ async function loadDatasetContent() {
         }
 
         const data = await response.json();
+        originalContent = data.content;
+        fileType = data.file_type;
+
+        // Get dataset info to check access level
+        const datasetResponse = await fetch(`/datasets/${currentDatasetId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const datasetInfo = await datasetResponse.json();
+        const isReadOnly = datasetInfo.access_level === 'view';
 
         // Populate UI
         document.getElementById('datasetTitle').textContent = `Edit: ${data.filename}`;
         document.getElementById('fileName').textContent = data.filename;
         document.getElementById('fileType').textContent = data.file_type.toUpperCase();
         
-        // Hide save button if view-only
-        const datasetResponse = await fetch(`/datasets/${currentDatasetId}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const datasetInfo = await datasetResponse.json();
-        if (datasetInfo.access_level === 'view') {
+        if (isReadOnly) {
             document.getElementById('saveBtn').style.display = 'none';
             document.getElementById('descriptionInput').style.display = 'none';
             document.getElementById('datasetTitle').textContent = `View: ${data.filename}`;
         }
-        originalContent = data.content;
-        fileType = data.file_type;
 
         // Display as table for CSV, text for others
         if (data.file_type.toUpperCase() === 'CSV') {
-            displayCSVAsTable(data.content);
+            displayCSVAsTable(data.content, isReadOnly);
         } else {
-            displayAsText(data.content);
+            displayAsText(data.content, isReadOnly);
         }
 
     } catch (error) {
@@ -73,7 +75,7 @@ async function loadDatasetContent() {
     }
 }
 
-function displayCSVAsTable(content) {
+function displayCSVAsTable(content, readOnly = false) {
     const editor = document.getElementById('editor');
     const tableViewContainer = document.getElementById('tableViewContainer');
     
@@ -83,18 +85,18 @@ function displayCSVAsTable(content) {
     
     // Initialize table editor
     tableEditor = new TableEditor('csvTable');
-    tableEditor.render(content);
+    tableEditor.render(content, readOnly);
     
     // Track changes in table
     const table = tableViewContainer.querySelector('table');
-    if (table) {
+    if (table && !readOnly) {
         table.addEventListener('input', () => {
             // Mark as modified when user edits
         });
     }
 }
 
-function displayAsText(content) {
+function displayAsText(content, readOnly = false) {
     const editor = document.getElementById('editor');
     const tableViewContainer = document.getElementById('tableViewContainer');
     
@@ -103,6 +105,10 @@ function displayAsText(content) {
     tableViewContainer.style.display = 'none';
     
     editor.value = content;
+    if (readOnly) {
+        editor.readOnly = true;
+        editor.style.backgroundColor = '#f5f5f5';
+    }
 }
 
 function setupEventListeners() {

@@ -61,10 +61,10 @@ class CSVParser {
     }
 
     // Generate HTML table from parsed CSV
-    static generateTable(rows) {
+    static generateTable(rows, readOnly = false) {
         if (rows.length === 0) return '<p>No data</p>';
 
-        let html = '<table class="data-table" contenteditable="true">';
+        let html = `<table class="data-table" ${readOnly ? '' : 'contenteditable="true"'}>`;
         
         // Detect if first row is header (often contains text-only)
         const isHeader = rows.length > 1 && this.isHeaderRow(rows[0]);
@@ -75,7 +75,8 @@ class CSVParser {
             
             row.forEach((cell, colIndex) => {
                 const cellTag = isHeader && rowIndex === 0 ? 'th' : 'td';
-                html += `<${cellTag} class="editable-cell" data-row="${rowIndex}" data-col="${colIndex}">${this.escapeHtml(cell)}</${cellTag}>`;
+                const editableClass = readOnly ? '' : 'editable-cell';
+                html += `<${cellTag} class="${editableClass}" data-row="${rowIndex}" data-col="${colIndex}">${this.escapeHtml(cell)}</${cellTag}>`;
             });
             
             html += '</tr>';
@@ -108,10 +109,12 @@ class TableEditor {
     }
 
     // Render table from CSV data
-    render(csvContent) {
+    render(csvContent, readOnly = false) {
         this.data = CSVParser.parse(csvContent);
-        this.container.innerHTML = CSVParser.generateTable(this.data);
-        this.attachEventListeners();
+        this.container.innerHTML = CSVParser.generateTable(this.data, readOnly);
+        if (!readOnly) {
+            this.attachEventListeners();
+        }
     }
 
     // Get edited data as CSV

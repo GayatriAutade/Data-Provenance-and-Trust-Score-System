@@ -23,11 +23,14 @@ async function loadTrustScore() {
         }
 
         // Fetch dataset info, versions, and verification status
-        const [datasetResponse, versionsResponse, verifyResponse] = await Promise.all([
+        const [datasetResponse, versionsResponse, trustResponse, verifyResponse] = await Promise.all([
             fetch(`/datasets/${currentDatasetId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }),
             fetch(`/datasets/${currentDatasetId}/versions`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }),
+            fetch(`/datasets/${currentDatasetId}/trust-score`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }),
             fetch(`/datasets/${currentDatasetId}/verify`, {
@@ -35,19 +38,17 @@ async function loadTrustScore() {
             })
         ]);
 
-        if (!datasetResponse.ok || !verifyResponse.ok) {
+        if (!datasetResponse.ok || !trustResponse.ok || !verifyResponse.ok) {
             throw new Error('Failed to load dataset data');
         }
 
         const dataset = await datasetResponse.json();
         const versions = versionsResponse.ok ? await versionsResponse.json() : [];
+        const trustData = await trustResponse.json();
         const verifyData = await verifyResponse.json();
 
-        // Calculate trust score
-        const trustScore = calculateTrustScore(dataset, versions, verifyData);
-
         // Display results
-        displayTrustScore(dataset, trustScore, versions, verifyData);
+        displayTrustScore(dataset, trustData, versions, verifyData);
         displayDatasetInfo(dataset, versions);
 
     } catch (error) {
@@ -58,91 +59,6 @@ async function loadTrustScore() {
     }
 }
 
-function calculateTrustScore(dataset, versions, verifyData) {
-    let score = 0;
-    const factors = {};
-
-    // Factor 1: Authenticity (0-25 points)
-    // If data is not tampered, get full 25 points, otherwise 0
-    factors.authenticity = verifyData.is_authentic ? 25 : 0;
-    score += factors.authenticity;
-
-    // Factor 2: Version History Stability (0-25 points)
-    // Fewer versions = more stable = higher score
-    // More than 10 versions reduces trust
-    const versionCount = versions.length || 1;
-    if (versionCount <= 2) {
-        factors.version = 25; // Original + 1 version = stable
-    } else if (versionCount <= 5) {
-        factors.version = 20; // Few modifications
-    } else if (versionCount <= 10) {
-        factors.version = 15; // Moderate modifications
-    } else {
-        factors.version = Math.max(5, 25 - (versionCount - 10) * 2); // Many modifications
-    }
-    score += factors.version;
-
-    // Factor 3: Data Age/Recency (0-25 points)
-    // Recent uploads are fresher, but too recent might be concerning
-    // Optimal: uploaded within last 30 days
-    const uploadDate = new Date(dataset.upload_date);
-    const daysSinceUpload = (new Date() - uploadDate) / (1000 * 60 * 60 * 24);
-    
-    if (daysSinceUpload <= 7) {
-        factors.age = 25; // Very recent
-    } else if (daysSinceUpload <= 30) {
-        factors.age = 23; // Recent
-    } else if (daysSinceUpload <= 90) {
-        factors.age = 20; // Moderately recent
-    } else if (daysSinceUpload <= 365) {
-        factors.age = 15; // Older
-    } else {
-        factors.age = 10; // Very old
-    }
-    score += factors.age;
-
-    // Factor 4: File Size Consistency (0-25 points)
-    // Large files that haven't been modified much are more trustworthy
-    // But extremely large files might be concerning
-    const fileSizeMB = dataset.file_size / (1024 * 1024);
-    if (fileSizeMB > 100) {
-        factors.size = 10; // Large file = potential concern
-    } else if (fileSizeMB > 50) {
-        factors.size = 15;
-    } else if (fileSizeMB > 10) {
-        factors.size = 20;
-    } else {
-        factors.size = 25; // Reasonable file size
-    }
-    score += factors.size;
-
-    // Bonus: If data has been stable (no recent changes)
-    if (versions.length > 1) {
-        const lastVersion = versions[versions.length - 1];
-        const lastModDate = new Date(lastVersion.created_at);
-        const daysSinceModified = (new Date() - lastModDate) / (1000 * 60 * 60 * 24);
-        
-        if (daysSinceModified > 30) {
-            score = Math.min(100, score + 5); // +5 bonus if not modified in 30 days
-        }
-    }
-
-    return {
-        overall: Math.min(100, Math.round(score)),
-        authenticity: factors.authenticity,
-        version: factors.version,
-        age: factors.age,
-        size: factors.size
-    };
-}
-
-function getTrustLevel(score) {
-    if (score >= 75) return 'HIGH';
-    if (score >= 50) return 'MODERATE';
-    if (score >= 25) return 'LOW';
-    return 'CRITICAL';
-}
-
 function getTrustLevelClass(score) {
     if (score >= 75) return 'trust-high';
     if (score >= 50) return 'trust-moderate';
@@ -150,38 +66,37 @@ function getTrustLevelClass(score) {
     return 'trust-critical';
 }
 
-function displayTrustScore(dataset, trustScore, versions, verifyData) {
+function displayTrustScore(dataset, trustData, versions, verifyData) {
     const scoreNumberEl = document.getElementById('scoreNumber');
     const scoreLabelEl = document.getElementById('scoreLabel');
     
-    if (scoreNumberEl) scoreNumberEl.textContent = trustScore.overall;
+    if (scoreNumberEl) scoreNumberEl.textContent = trustData.score;
     if (scoreLabelEl) {
-        const level = getTrustLevel(trustScore.overall);
-        scoreLabelEl.textContent = level;
+        scoreLabelEl.textContent = trustData.level;
     }
     
     // Update gauge needle rotation (-90 to +90 degrees for semicircle)
-    const angle = (trustScore.overall / 100) * 180 - 90;
+    const angle = (trustData.score / 100) * 180 - 90;
     const needle = document.getElementById('needle');
     if (needle) {
         needle.setAttribute('style', `transform: rotate(${angle}deg); transform-origin: 100px 120px;`);
     }
 
     // Update factor bars
-    updateFactorBar('authenticity', trustScore.authenticity, 25);
-    updateFactorBar('version', trustScore.version, 25);
-    updateFactorBar('age', trustScore.age, 25);
-    updateFactorBar('size', trustScore.size, 25);
+    updateFactorBar('authenticity', trustData.factors.authenticity, 25);
+    updateFactorBar('version', trustData.factors.version, 25);
+    updateFactorBar('age', trustData.factors.age, 25);
+    updateFactorBar('size', trustData.factors.size, 25);
 
     // Update assessment text
-    const assessmentText = getAssessmentText(trustScore, verifyData);
+    const assessmentText = getAssessmentText(trustData, verifyData);
     const assessmentEl = document.getElementById('assessmentText');
     if (assessmentEl) assessmentEl.textContent = assessmentText;
 
     // Add class to gauge container for color coding
     const container = document.querySelector('.gauge-container');
     if (container) {
-        container.className = `gauge-container ${getTrustLevelClass(trustScore.overall)}`;
+        container.className = `gauge-container ${getTrustLevelClass(trustData.score)}`;
     }
 }
 
@@ -212,8 +127,8 @@ function updateFactorBar(factor, score, maxScore) {
     }
 }
 
-function getAssessmentText(trustScore, verifyData) {
-    const level = getTrustLevel(trustScore.overall);
+function getAssessmentText(trustData, verifyData) {
+    const level = trustData.level;
     
     let assessment = '';
     
@@ -247,13 +162,13 @@ function displayDatasetInfo(dataset, versions) {
     if (elements.datasetName) elements.datasetName.textContent = dataset.original_filename || dataset.filename;
     if (elements.fileName) elements.fileName.textContent = dataset.filename;
     if (elements.fileSize) elements.fileSize.textContent = formatFileSize(dataset.file_size);
-    if (elements.uploadDate) elements.uploadDate.textContent = formatDate(dataset.upload_date);
+    if (elements.uploadDate) elements.uploadDate.textContent = formatDateTime(dataset.upload_date);
     if (elements.versionCount) elements.versionCount.textContent = versions.length || 1;
     
     if (elements.lastModified) {
         if (versions.length > 0) {
             const lastVersion = versions[versions.length - 1];
-            elements.lastModified.textContent = formatDate(lastVersion.created_at);
+            elements.lastModified.textContent = formatDateTime(lastVersion.created_at);
         } else {
             elements.lastModified.textContent = 'Never modified';
         }
@@ -292,26 +207,3 @@ function hideLodingSpinner() {
     document.getElementById('trustScoreContainer').style.display = 'block';
 }
 
-function formatFileSize(bytes) {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-}
-
-function formatDate(dateString) {
-    if (!dateString) return 'N/A';
-    try {
-        let normalizedDateString = dateString;
-        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
-            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
-                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
-            }
-        }
-        const date = new Date(normalizedDateString);
-        return isNaN(date.getTime()) ? dateString : date.toLocaleString();
-    } catch (e) {
-        return dateString;
-    }
-}
