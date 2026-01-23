@@ -359,8 +359,8 @@ function setupEventListeners() {
                 ['Original Filename:', dataset.original_filename || 'N/A'],
                 ['File Type:', dataset.filename ? dataset.filename.split('.').pop().toUpperCase() : 'N/A'],
                 ['File Size:', formatFileSize(dataset.file_size)],
-                ['Upload Date:', new Date(dataset.upload_date).toLocaleString()],
-                ['Last Modified:', dataset.last_modified ? new Date(dataset.last_modified).toLocaleString() : 'Never']
+                ['Upload Date:', formatDate(dataset.upload_date)],
+                ['Last Modified:', dataset.last_modified ? formatDate(dataset.last_modified) : 'Never']
             ];
 
             datasetInfo.forEach(info => {
@@ -523,7 +523,7 @@ function setupEventListeners() {
 
             // 1. Ingested
             if (yPos > 280) { doc.addPage(); yPos = 20; }
-            doc.text(new Date(dataset.upload_date).toLocaleString(), 25, yPos);
+            doc.text(formatDate(dataset.upload_date), 25, yPos);
             doc.text('Ingested (Original Upload)', 70, yPos);
             doc.text('User', 120, yPos);
             doc.setTextColor(76, 175, 80);
@@ -534,7 +534,7 @@ function setupEventListeners() {
             // 2. Versions
             versions.forEach((v, i) => {
                 if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.text(new Date(v.created_at).toLocaleString(), 25, yPos);
+                doc.text(formatDate(v.created_at), 25, yPos);
                 doc.text('Transformed Data', 70, yPos);
                 doc.text('User', 120, yPos);
                 doc.setTextColor(76, 175, 80);
@@ -548,7 +548,7 @@ function setupEventListeners() {
                 if (yPos > 280) { doc.addPage(); yPos = 20; }
                 doc.setTextColor(217, 83, 79);
                 doc.setFont('helvetica', 'bold');
-                doc.text(new Date().toLocaleString(), 25, yPos);
+                doc.text(formatDate(new Date()), 25, yPos);
                 doc.text('UNAUTHORIZED ACCESS', 70, yPos);
                 doc.text('UNKNOWN', 120, yPos);
                 doc.text('TAMPERED', 170, yPos);
@@ -576,9 +576,37 @@ function setupEventListeners() {
     }
 }
 
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        return isNaN(date.getTime()) ? dateString : date.toLocaleString();
+    } catch (e) {
+        return dateString;
+    }
+}
+
 function formatTime(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        if (isNaN(date.getTime())) return dateString;
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+        return dateString;
+    }
 }
 
 function formatFileSize(bytes) {
