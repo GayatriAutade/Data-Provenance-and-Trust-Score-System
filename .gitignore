@@ -2,3 +2,5 @@
 uploads/
 __pycache__/
 .env
+.zencoder/
+.zenflow/
