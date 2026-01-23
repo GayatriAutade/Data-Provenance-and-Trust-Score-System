@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 let currentDatasetId = null;
+let canEdit = false;
 
 function getDatasetIdFromUrl() {
     const params = new URLSearchParams(window.location.search);
@@ -38,6 +39,8 @@ async function loadTimeline() {
         }
 
         const dataset = await datasetResponse.json();
+        canEdit = dataset.access_level === 'owner' || dataset.access_level === 'edit';
+        
         document.getElementById('datasetName').textContent = dataset.original_filename;
         document.getElementById('datasetInfo').textContent = `Uploaded: ${formatDateTime(dataset.upload_date)} | Size: ${formatFileSize(dataset.file_size)} | Hash: ${dataset.file_hash.substring(0, 16)}...`;
 
@@ -74,18 +77,156 @@ function displayTimeline(versions) {
     emptyState.style.display = 'none';
     
     timelineContent.innerHTML = versions.map((version, index) => `
-        <div class="timeline-entry">
+        <div class="timeline-entry" id="entry-${version.version_number}">
             <div class="timeline-marker"></div>
-            <div class="timeline-content">
+            <div class="timeline-content collapsible" onclick="toggleDiff(${version.version_number})">
                 <div class="version-header">
                     <h3>Version ${version.version_number}</h3>
-                    <span class="timestamp">${formatDateTime(version.created_at)}</span>
+                    <div class="header-right">
+                        <span class="timestamp">${formatDateTime(version.created_at)}</span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
                 </div>
                 <p class="change-description">${escapeHtml(version.change_description)}</p>
-                <p class="meta">Modified by User ID: ${version.created_by}</p>
+                <p class="meta">Modified by: ${escapeHtml(version.created_by_email || 'User ID: ' + version.created_by)}</p>
+                
+                <div class="diff-container" id="diff-${version.version_number}" style="display: none;" onclick="event.stopPropagation()">
+                    <div class="diff-loading">Loading changes...</div>
+                </div>
             </div>
         </div>
     `).join('');
+}
+
+async function toggleDiff(versionNumber) {
+    const diffContainer = document.getElementById(`diff-${versionNumber}`);
+    const entry = document.getElementById(`entry-${versionNumber}`);
+    const toggleIcon = entry.querySelector('.toggle-icon');
+    
+    if (diffContainer.style.display === 'none') {
+        // Show and load if not already loaded
+        diffContainer.style.display = 'block';
+        toggleIcon.textContent = '▲';
+        entry.classList.add('active');
+        
+        if (diffContainer.querySelector('.diff-loading')) {
+            await loadDiff(versionNumber, diffContainer);
+        }
+    } else {
+        // Hide
+        diffContainer.style.display = 'none';
+        toggleIcon.textContent = '▼';
+        entry.classList.remove('active');
+    }
+}
+
+async function loadDiff(versionNumber, container) {
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`/datasets/${currentDatasetId}/versions/${versionNumber}/diff`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) throw new Error('Failed to load diff');
+
+        const data = await response.json();
+        renderDiff(data, container);
+    } catch (error) {
+        container.innerHTML = `<div class="diff-error">Error loading changes: ${error.message}</div>`;
+    }
+}
+
+async function rollbackToVersion(versionNumber) {
+    if (!confirm(`Are you sure you want to rollback to version ${versionNumber}? This will create a new version with that content.`)) {
+        return;
+    }
+
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`/datasets/${currentDatasetId}/versions/${versionNumber}/rollback`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || 'Rollback failed');
+        }
+
+        const result = await response.json();
+        alert(result.message);
+        loadTimeline(); // Refresh timeline to show the new rollback version
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+function renderDiff(data, container) {
+    const { diff, version_number, prev_content, current_content } = data;
+    
+    if (version_number === 1) {
+        // Special display for Version 1 (Initial commit)
+        const maxLines = 10;
+        const lines = current_content.split('\n');
+        let displayContent = lines.slice(0, maxLines).join('\n');
+        
+        if (lines.length > maxLines) {
+            displayContent += '\n...';
+        }
+        
+        container.innerHTML = `
+            <div class="version-content-block">
+                <h4>Initial File Content</h4>
+                <div class="diff-code">
+                    <pre><code>${escapeHtml(displayContent)}</code></pre>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    if (!current_content && (!diff || diff.length === 0)) {
+        container.innerHTML = '<div class="diff-no-changes">No content changes detected</div>';
+        return;
+    }
+
+    // Process diff for Previous Version (Unchanged + Removed)
+    const prevHtml = diff
+        .filter(line => line.type !== 'added')
+        .map(line => {
+            const className = line.type === 'removed' ? 'line-removed-highlight' : '';
+            return `<div class="${className}">${escapeHtml(line.line)}</div>`;
+        }).join('');
+
+    // Process diff for Current Version (Unchanged + Added)
+    const currentHtml = diff
+        .filter(line => line.type !== 'removed')
+        .map(line => {
+            const className = line.type === 'added' ? 'line-added-highlight' : '';
+            return `<div class="${className}">${escapeHtml(line.line)}</div>`;
+        }).join('');
+
+    // Display Previous and Current version content
+    container.innerHTML = `
+        <div class="version-diff-grid">
+            <div class="version-content-block version-prev">
+                <h4>PREVIOUS VERSION</h4>
+                <div class="diff-code scrollable">
+                    <div class="content-text">${prevHtml || '(Empty)'}</div>
+                </div>
+            </div>
+            <div class="version-content-block version-current">
+                <h4>CURRENT VERSION</h4>
+                <div class="diff-code scrollable">
+                    <div class="content-text">${currentHtml || '(Empty)'}</div>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
 function setupEventListeners() {

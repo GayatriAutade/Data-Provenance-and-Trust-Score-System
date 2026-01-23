@@ -105,6 +105,27 @@ function formatDateTime(dateString) {
     }
 }
 
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        if (isNaN(date.getTime())) return dateString;
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    } catch (e) {
+        return dateString;
+    }
+}
+
 function formatTime(dateString) {
     if (!dateString) return 'N/A';
     try {

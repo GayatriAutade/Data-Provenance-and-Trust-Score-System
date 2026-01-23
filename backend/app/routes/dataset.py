@@ -10,7 +10,7 @@ from ..models.user import User
 from ..schemas.dataset import DatasetResponse
 from ..utils.auth_utils import get_current_user
 from ..utils.hash_generator import generate_file_hash
-from ..utils.diff_utils import get_diff_summary
+from ..utils.diff_utils import get_diff_summary, get_detailed_diff
 from ..utils.trust_score import calculate_trust_score
 import os
 import shutil
@@ -163,6 +163,22 @@ async def upload_dataset(
         db.commit()
         db.refresh(dataset)
         
+        # Create initial version (Version 1)
+        try:
+            content_str = file_content.decode('utf-8')
+        except UnicodeDecodeError:
+            content_str = file_content.decode('latin-1') # Fallback for binary/other files
+
+        initial_version = DatasetVersion(
+            dataset_id=dataset.id,
+            version_number=1,
+            content=content_str,
+            change_description="Initial version created",
+            created_by=current_user.id
+        )
+        db.add(initial_version)
+        db.commit()
+
         dataset.is_owner = True
         dataset.access_level = 'owner'
         return dataset
@@ -305,6 +321,12 @@ def delete_dataset(
         if os.path.exists(dataset.file_path):
             os.remove(dataset.file_path)
         
+        # Delete associated versions
+        db.query(DatasetVersion).filter(DatasetVersion.dataset_id == dataset_id).delete()
+        
+        # Delete associated shares
+        db.query(DatasetShare).filter(DatasetShare.dataset_id == dataset_id).delete()
+        
         # Delete from database
         db.delete(dataset)
         db.commit()
@@ -437,7 +459,10 @@ def get_dataset_versions(
         DatasetVersion.version_number,
         DatasetVersion.change_description,
         DatasetVersion.created_at,
-        DatasetVersion.created_by
+        DatasetVersion.created_by,
+        User.email
+    ).join(
+        User, DatasetVersion.created_by == User.id
     ).filter(
         DatasetVersion.dataset_id == dataset_id
     ).order_by(DatasetVersion.version_number.desc()).all()
@@ -446,8 +471,105 @@ def get_dataset_versions(
         "version_number": v.version_number,
         "change_description": v.change_description,
         "created_at": v.created_at,
-        "created_by": v.created_by
+        "created_by": v.created_by,
+        "created_by_email": v.email
     } for v in versions]
+
+@router.get("/{dataset_id}/versions/{version_number}/diff")
+def get_version_diff(
+    dataset_id: int,
+    version_number: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get the diff for a specific version compared to its predecessor"""
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
+    
+    # Get the requested version
+    current_v = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id,
+        DatasetVersion.version_number == version_number
+    ).first()
+    
+    if not current_v:
+        raise HTTPException(status_code=404, detail="Version not found")
+        
+    # Get the predecessor
+    prev_v = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id,
+        DatasetVersion.version_number < version_number
+    ).order_by(DatasetVersion.version_number.desc()).first()
+    
+    # If no predecessor, compare with empty string or handle as "Initial version"
+    prev_content = prev_v.content if prev_v else ""
+    
+    diff = get_detailed_diff(prev_content, current_v.content)
+    
+    return {
+        "version_number": version_number,
+        "prev_version": prev_v.version_number if prev_v else None,
+        "diff": diff,
+        "prev_content": prev_content,
+        "current_content": current_v.content
+    }
+
+@router.post("/{dataset_id}/versions/{version_number}/rollback")
+def rollback_to_version(
+    dataset_id: int,
+    version_number: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Rollback dataset to a specific previous version"""
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'edit')
+    
+    # Get the target version
+    target_v = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id,
+        DatasetVersion.version_number == version_number
+    ).first()
+    
+    if not target_v:
+        raise HTTPException(status_code=404, detail="Version not found")
+        
+    # Create a new version for the rollback
+    latest_v = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id
+    ).order_by(DatasetVersion.version_number.desc()).first()
+    
+    next_version = (latest_v.version_number + 1) if latest_v else 1
+    
+    rollback_version = DatasetVersion(
+        dataset_id=dataset_id,
+        version_number=next_version,
+        content=target_v.content,
+        change_description=f"Rollback to version {version_number}",
+        created_by=current_user.id
+    )
+    db.add(rollback_version)
+    
+    # Update current file on disk
+    try:
+        with open(dataset.file_path, "w", encoding="utf-8") as f:
+            f.write(target_v.content)
+            
+        dataset.file_size = len(target_v.content.encode('utf-8'))
+        dataset.last_modified = datetime.now(timezone.utc)
+        
+        db.commit()
+        db.refresh(rollback_version)
+        
+        return {
+            "success": True,
+            "version_number": next_version,
+            "message": f"Successfully rolled back to version {version_number}"
+        }
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Rollback failed: {str(e)}"
+        )
 
 @router.get("/{dataset_id}/verify")
 def verify_dataset(

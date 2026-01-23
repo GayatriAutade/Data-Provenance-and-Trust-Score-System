@@ -278,3 +278,114 @@ main {
         gap: 5px;
     }
 }
+
+.version-prev .diff-code.scrollable {
+    background-color: #ffffff;
+    border-color: #eee;
+    color: #444; /* Neutral text color */
+}
+
+.version-prev h4 {
+    color: #2e7d32 !important; /* Keep header green */
+}
+
+.version-current .diff-code.scrollable {
+    background-color: #ffffff;
+    border-color: #eee;
+    color: #444; /* Neutral text color */
+}
+
+.version-current h4 {
+    color: #c62828 !important; /* Keep header red */
+}
+
+.content-text {
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.line-added-highlight {
+    background-color: #ffcdd2; /* Red highlight for changes */
+    font-weight: 500;
+}
+
+.line-removed-highlight {
+    background-color: #c8e6c9; /* Green highlight for what was removed */
+    text-decoration: line-through;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.toggle-icon {
+    font-size: 12px;
+    color: #999;
+    transition: transform 0.3s;
+}
+
+.timeline-entry.active .toggle-icon {
+    transform: rotate(180deg);
+}
+
+/* Version Content Blocks */
+.version-content-block {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.version-content-block h4 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.version-diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.diff-code pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.diff-code.scrollable {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    background: #fff;
+}
+
+.diff-summary-link {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px dashed #ddd;
+}
+
+.diff-summary-link summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #364558;
+    user-select: none;
+}
+
+.mt-2 {
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 900px) {
+    .version-diff-grid {
+        grid-template-columns: 1fr;
+    }
+}

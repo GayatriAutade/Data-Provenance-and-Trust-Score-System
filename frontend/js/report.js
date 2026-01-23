@@ -102,19 +102,21 @@ function populateLoggedActions(dataset, versions, verifyData) {
     ingestRow.innerHTML = `
         <td>${formatTime(dataset.upload_date)}</td>
         <td><i class="fas fa-database"></i> <strong>Ingested</strong></td>
-        <td>User</td>
+        <td>System</td>
         <td>Valid</td>
         <td><span class="status-badge valid">Valid</span></td>
     `;
     tbody.appendChild(ingestRow);
     
-    // Add versions as Transformed Data
-    versions.forEach(v => {
+    // Add versions as Transformed Data (sorted chronologically for the table)
+    const sortedVersions = [...versions].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    
+    sortedVersions.forEach(v => {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${formatTime(v.created_at)}</td>
-            <td><i class="fas fa-sync"></i> <strong>Transformed Data</strong></td>
-            <td>User</td>
+            <td><i class="fas fa-sync"></i> <strong>${v.change_description.includes('Rollback') ? 'Rollback' : 'Transformed'}</strong></td>
+            <td>${v.created_by_email || 'User'}</td>
             <td>Valid</td>
             <td><span class="status-badge valid">Valid</span></td>
         `;
@@ -148,20 +150,23 @@ function populateTimeline(dataset, versions, verifyData) {
         <span class="time">${formatTime(dataset.upload_date)}</span>
         <div class="dot"></div>
         <div class="content">
-            <i class="fas fa-database"></i> INGESTED BY USER
+            <i class="fas fa-database"></i> INGESTED BY SYSTEM
         </div>
     `;
     timeline.appendChild(ingestItem);
     
-    // Versions
-    versions.forEach(v => {
+    // Versions (sorted chronologically)
+    const sortedVersions = [...versions].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    
+    sortedVersions.forEach(v => {
         const item = document.createElement('div');
         item.className = 'timeline-item';
+        const isRollback = v.change_description.includes('Rollback');
         item.innerHTML = `
             <span class="time">${formatTime(v.created_at)}</span>
             <div class="dot"></div>
             <div class="content">
-                <i class="fas fa-hand-paper"></i> Transformed Data <span class="actor">User</span>
+                <i class="fas ${isRollback ? 'fa-history' : 'fa-hand-paper'}"></i> ${v.change_description} <span class="actor">${v.created_by_email || 'User'}</span>
             </div>
         `;
         timeline.appendChild(item);
@@ -465,22 +470,34 @@ function setupEventListeners() {
             if (yPos > 280) { doc.addPage(); yPos = 20; }
             doc.text(formatDate(dataset.upload_date), 25, yPos);
             doc.text('Ingested (Original Upload)', 70, yPos);
-            doc.text('User', 120, yPos);
+            doc.text('System', 120, yPos);
             doc.setTextColor(76, 175, 80);
             doc.text('Valid', 170, yPos);
             doc.setTextColor(50, 50, 50);
             yPos += 10;
 
-            // 2. Versions
-            versions.forEach((v, i) => {
+            // 2. Versions (sorted chronologically)
+            const sortedVersions = [...versions].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            
+            sortedVersions.forEach((v, i) => {
                 if (yPos > 280) { doc.addPage(); yPos = 20; }
                 doc.text(formatDate(v.created_at), 25, yPos);
-                doc.text('Transformed Data', 70, yPos);
-                doc.text('User', 120, yPos);
+                
+                // Wrap action text if too long
+                const actionText = v.change_description || 'Transformed Data';
+                const wrappedAction = doc.splitTextToSize(actionText, 45);
+                doc.text(wrappedAction, 70, yPos);
+                
+                // Wrap actor email if too long
+                const actorEmail = v.created_by_email || 'User';
+                const wrappedActor = doc.splitTextToSize(actorEmail, 45);
+                doc.text(wrappedActor, 120, yPos);
+                
                 doc.setTextColor(76, 175, 80);
                 doc.text('Valid', 170, yPos);
                 doc.setTextColor(50, 50, 50);
-                yPos += 10;
+                
+                yPos += Math.max(wrappedAction.length, wrappedActor.length) * 7;
             });
 
             // 3. Tamper Alert

@@ -1,3 +1,26 @@
+import difflib
+
+def get_detailed_diff(old_content: str, new_content: str) -> list:
+    """Returns a list of diff lines with status (+, -, ' ')"""
+    old_lines = old_content.splitlines()
+    new_lines = new_content.splitlines()
+    
+    # Use ndiff for a more readable line-by-line comparison
+    diff = difflib.ndiff(old_lines, new_lines)
+    
+    result = []
+    for line in diff:
+        status = line[0]
+        content = line[2:]
+        
+        if status in ('+', '-', ' '):
+            result.append({
+                "type": "added" if status == '+' else ("removed" if status == '-' else "unchanged"),
+                "line": content
+            })
+            
+    return result
+
 def get_diff_summary(old_content: str, new_content: str, max_lines: int = 5) -> str:
 
     old_lines = old_content.split('\n')
