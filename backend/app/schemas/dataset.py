@@ -16,6 +16,8 @@ class DatasetResponse(DatasetBase):
     file_hash: str
     upload_date: datetime
     last_modified: datetime
+    is_owner: bool = True
+    access_level: str = 'owner'
 
     class Config:
         from_attributes = True

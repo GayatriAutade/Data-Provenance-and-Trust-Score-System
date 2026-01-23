@@ -54,18 +54,24 @@ function displayDatasets(datasets) {
                 <h3>${escapeHtml(dataset.original_filename)}</h3>
                 <p class="dataset-size">Size: ${formatFileSize(dataset.file_size)}</p>
                 <p class="dataset-date">Uploaded: ${formatDate(dataset.upload_date)}</p>
+                <p class="dataset-role">Access: <strong>${dataset.access_level}</strong></p>
                 <p class="dataset-hash">Hash: ${dataset.file_hash.substring(0, 16)}...</p>
             </div>
             <div class="dataset-actions">
-                <button class="btn btn-small" onclick="editDataset(${dataset.id})">Edit</button>
+                ${(dataset.is_owner || dataset.access_level === 'edit') ? `<button class="btn btn-small" onclick="editDataset(${dataset.id})">Edit</button>` : ''}
                 <button class="btn btn-small" onclick="verifyDataset(${dataset.id})">Verify</button>
                 <button class="btn btn-small btn-trust" onclick="viewTrustScore(${dataset.id})">Trust Score</button>
                 <button class="btn btn-small btn-report" onclick="viewReport(${dataset.id})" style="background-color: #243b7a; color: white;">Report</button>
                 <button class="btn btn-small" onclick="viewTimeline(${dataset.id})">Timeline</button>
-                <button class="btn btn-small btn-danger" onclick="deleteDataset(${dataset.id})">Delete</button>
+                ${dataset.is_owner ? `<button class="btn btn-small btn-share" onclick="shareDataset(${dataset.id})" style="background-color: #4a90e2; color: white;">Share</button>` : ''}
+                ${dataset.is_owner ? `<button class="btn btn-small btn-danger" onclick="deleteDataset(${dataset.id})">Delete</button>` : ''}
             </div>
         </div>
     `).join('');
+}
+
+function shareDataset(datasetId) {
+    window.location.href = `/share.html?dataset=${datasetId}`;
 }
 
 function editDataset(datasetId) {

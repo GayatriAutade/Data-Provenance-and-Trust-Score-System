@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from fastapi.responses import FileResponse
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.dataset import Dataset
 from ..models.dataset_version import DatasetVersion
+from ..models.dataset_share import DatasetShare
 from ..models.user import User
 from ..schemas.dataset import DatasetResponse
 from ..utils.auth_utils import get_current_user
@@ -22,6 +24,109 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 class EditDatasetRequest(BaseModel):
     content: str
     description: str = "Manual edit"
+
+class ShareDatasetRequest(BaseModel):
+    email: str
+    access_level: str  # 'view' or 'edit'
+
+@router.post("/{dataset_id}/share")
+def share_dataset(
+    dataset_id: int,
+    request: ShareDatasetRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Share dataset with another user - Owner only"""
+    dataset = db.query(Dataset).filter(
+        Dataset.id == dataset_id,
+        Dataset.user_id == current_user.id
+    ).first()
+    
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found or you are not the owner")
+    
+    target_user = db.query(User).filter(User.email == request.email).first()
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User with this email not found")
+    
+    if target_user.id == current_user.id:
+        raise HTTPException(status_code=400, detail="You cannot share a dataset with yourself")
+    
+    if request.access_level not in ['view', 'edit']:
+        raise HTTPException(status_code=400, detail="Invalid access level. Use 'view' or 'edit'")
+    
+    # Check if already shared
+    existing_share = db.query(DatasetShare).filter(
+        DatasetShare.dataset_id == dataset_id,
+        DatasetShare.user_id == target_user.id
+    ).first()
+    
+    if existing_share:
+        existing_share.access_level = request.access_level
+        db.commit()
+        return {"message": "Access updated successfully"}
+    
+    new_share = DatasetShare(
+        dataset_id=dataset_id,
+        user_id=target_user.id,
+        access_level=request.access_level
+    )
+    db.add(new_share)
+    db.commit()
+    return {"message": f"Dataset shared with {request.email}"}
+
+@router.get("/{dataset_id}/shares")
+def get_dataset_shares(
+    dataset_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """List all users this dataset is shared with - Owner only"""
+    dataset = db.query(Dataset).filter(
+        Dataset.id == dataset_id,
+        Dataset.user_id == current_user.id
+    ).first()
+    
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found or you are not the owner")
+    
+    shares = db.query(DatasetShare, User.email).join(
+        User, DatasetShare.user_id == User.id
+    ).filter(DatasetShare.dataset_id == dataset_id).all()
+    
+    return [{"email": email, "access_level": share.access_level} for share, email in shares]
+
+@router.delete("/{dataset_id}/share/{email}")
+def remove_dataset_share(
+    dataset_id: int,
+    email: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Remove a user's access to the dataset - Owner only"""
+    dataset = db.query(Dataset).filter(
+        Dataset.id == dataset_id,
+        Dataset.user_id == current_user.id
+    ).first()
+    
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found or you are not the owner")
+    
+    target_user = db.query(User).filter(User.email == email).first()
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    share = db.query(DatasetShare).filter(
+        DatasetShare.dataset_id == dataset_id,
+        DatasetShare.user_id == target_user.id
+    ).first()
+    
+    if not share:
+        raise HTTPException(status_code=404, detail="Share not found")
+    
+    db.delete(share)
+    db.commit()
+    return {"message": "Access removed successfully"}
 
 @router.post("/upload", response_model=DatasetResponse, status_code=status.HTTP_201_CREATED)
 async def upload_dataset(
@@ -57,6 +162,8 @@ async def upload_dataset(
         db.commit()
         db.refresh(dataset)
         
+        dataset.is_owner = True
+        dataset.access_level = 'owner'
         return dataset
     except Exception as e:
         raise HTTPException(
@@ -69,9 +176,57 @@ def get_my_datasets(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Get all datasets for current user"""
-    datasets = db.query(Dataset).filter(Dataset.user_id == current_user.id).order_by(Dataset.upload_date.desc()).all()
-    return datasets
+    """Get all datasets owned by or shared with current user"""
+    # Datasets owned by user
+    owned_datasets = db.query(Dataset).filter(Dataset.user_id == current_user.id).all()
+    for d in owned_datasets:
+        d.is_owner = True
+        d.access_level = 'owner'
+    
+    # Datasets shared with user
+    shared_entries = db.query(Dataset, DatasetShare.access_level).join(
+        DatasetShare, Dataset.id == DatasetShare.dataset_id
+    ).filter(DatasetShare.user_id == current_user.id).all()
+    
+    shared_datasets = []
+    for dataset, access_level in shared_entries:
+        dataset.is_owner = False
+        dataset.access_level = access_level
+        shared_datasets.append(dataset)
+    
+    all_datasets = owned_datasets + shared_datasets
+    # Sort by upload date descending
+    all_datasets.sort(key=lambda x: x.upload_date, reverse=True)
+    return all_datasets
+
+def get_dataset_with_access(dataset_id: int, user_id: int, db: Session, required_access: str = 'view'):
+    """Helper to get dataset and check access permissions"""
+    dataset = db.query(Dataset).filter(Dataset.id == dataset_id).first()
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    
+    if dataset.user_id == user_id:
+        # Create a new object or modify the existing one safely
+        # SQLAlchemy objects might not like adding new attributes directly if not in schema
+        # but Pydantic will handle it during serialization
+        dataset.is_owner = True
+        dataset.access_level = 'owner'
+        return dataset
+    
+    share = db.query(DatasetShare).filter(
+        DatasetShare.dataset_id == dataset_id,
+        DatasetShare.user_id == user_id
+    ).first()
+    
+    if not share:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    if required_access == 'edit' and share.access_level != 'edit':
+        raise HTTPException(status_code=403, detail="Edit access required")
+    
+    dataset.is_owner = False
+    dataset.access_level = share.access_level
+    return dataset
 
 @router.get("/{dataset_id}", response_model=DatasetResponse)
 def get_dataset(
@@ -80,17 +235,7 @@ def get_dataset(
     db: Session = Depends(get_db)
 ):
     """Get a specific dataset"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
-    return dataset
+    return get_dataset_with_access(dataset_id, current_user.id, db, 'view')
 
 @router.put("/{dataset_id}", response_model=DatasetResponse)
 async def update_dataset(
@@ -100,16 +245,7 @@ async def update_dataset(
     db: Session = Depends(get_db)
 ):
     """Update/edit an existing dataset"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'edit')
     
     try:
         # Delete old file
@@ -151,7 +287,7 @@ def delete_dataset(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Delete a dataset"""
+    """Delete a dataset - Owner only"""
     dataset = db.query(Dataset).filter(
         Dataset.id == dataset_id,
         Dataset.user_id == current_user.id
@@ -160,7 +296,7 @@ def delete_dataset(
     if not dataset:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
+            detail="Dataset not found or you are not the owner"
         )
     
     try:
@@ -184,16 +320,7 @@ def get_dataset_content(
     db: Session = Depends(get_db)
 ):
     """Get dataset file content for editing - with size limit"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
     # Limit file size to 10MB for in-browser editing
     MAX_EDIT_SIZE = 10 * 1024 * 1024
@@ -242,16 +369,7 @@ def save_dataset_version(
     db: Session = Depends(get_db)
 ):
     """Save a new version of dataset with change tracking"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'edit')
     
     try:
         # Get the latest version number
@@ -310,16 +428,7 @@ def get_dataset_versions(
     db: Session = Depends(get_db)
 ):
     """Get all versions/changes of a dataset - summary only"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
     # Only get version metadata, not full content
     versions = db.query(
@@ -346,16 +455,7 @@ def verify_dataset(
     db: Session = Depends(get_db)
 ):
     """Verify if dataset has been tampered with"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
     try:
         # Read current file and calculate its hash
@@ -399,16 +499,7 @@ def download_dataset(
     db: Session = Depends(get_db)
 ):
     """Download the dataset file"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found"
-        )
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
     if not os.path.exists(dataset.file_path):
         raise HTTPException(

@@ -3,7 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from .database import init_db
-from .routes import auth, dataset
+from .routes import auth, dataset as dataset_router
+from .models import user, dataset as dataset_model, dataset_version, dataset_share
 import os
 from pathlib import Path
 
@@ -25,7 +26,7 @@ async def root():
 
 # Include routers BEFORE mounting static files
 app.include_router(auth.router)
-app.include_router(dataset.router)
+app.include_router(dataset_router.router)
 
 # Mount frontend static files at root
 backend_dir = Path(__file__).parent.parent.parent

@@ -47,6 +47,16 @@ async function loadDatasetContent() {
         document.getElementById('fileName').textContent = data.filename;
         document.getElementById('fileType').textContent = data.file_type.toUpperCase();
         
+        // Hide save button if view-only
+        const datasetResponse = await fetch(`/datasets/${currentDatasetId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const datasetInfo = await datasetResponse.json();
+        if (datasetInfo.access_level === 'view') {
+            document.getElementById('saveBtn').style.display = 'none';
+            document.getElementById('descriptionInput').style.display = 'none';
+            document.getElementById('datasetTitle').textContent = `View: ${data.filename}`;
+        }
         originalContent = data.content;
         fileType = data.file_type;
 
