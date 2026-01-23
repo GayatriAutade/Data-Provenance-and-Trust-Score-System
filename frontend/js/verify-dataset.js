@@ -94,26 +94,41 @@ function displayVerification(result) {
 }
 
 function setupEventListeners() {
-    document.getElementById('backBtn').addEventListener('click', () => {
-        window.location.href = '/dashboard.html';
-    });
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            window.location.href = '/dashboard.html';
+        });
+    }
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        localStorage.removeItem('token');
-        window.location.href = '/index.html';
-    });
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = '/index.html';
+        });
+    }
 
-    document.getElementById('viewTimelineBtn').addEventListener('click', () => {
-        window.location.href = `/timeline.html?dataset=${currentDatasetId}`;
-    });
+    const viewTimelineBtn = document.getElementById('viewTimelineBtn');
+    if (viewTimelineBtn) {
+        viewTimelineBtn.addEventListener('click', () => {
+            window.location.href = `/timeline.html?dataset=${currentDatasetId}`;
+        });
+    }
 
-    document.getElementById('reportBtn').addEventListener('click', () => {
-        window.location.href = `/report.html?dataset=${currentDatasetId}`;
-    });
+    const reportBtn = document.getElementById('reportBtn');
+    if (reportBtn) {
+        reportBtn.addEventListener('click', () => {
+            window.location.href = `/report.html?dataset=${currentDatasetId}`;
+        });
+    }
 
-    document.getElementById('viewDatasetBtn').addEventListener('click', () => {
-        window.location.href = `/edit-dataset.html?dataset=${currentDatasetId}`;
-    });
+    const viewDatasetBtn = document.getElementById('viewDatasetBtn');
+    if (viewDatasetBtn) {
+        viewDatasetBtn.addEventListener('click', () => {
+            window.location.href = `/edit-dataset.html?dataset=${currentDatasetId}`;
+        });
+    }
 }
 
 function showError(message) {

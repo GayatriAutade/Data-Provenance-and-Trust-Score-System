@@ -112,17 +112,30 @@ function displayAsText(content, readOnly = false) {
 }
 
 function setupEventListeners() {
-    document.getElementById('saveBtn').addEventListener('click', saveChanges);
-    document.getElementById('backBtn').addEventListener('click', () => {
-        window.location.href = '/dashboard.html';
-    });
-    document.getElementById('timelineBtn').addEventListener('click', () => {
-        window.location.href = `/timeline.html?dataset=${currentDatasetId}`;
-    });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        localStorage.removeItem('token');
-        window.location.href = '/index.html';
-    });
+    const saveBtn = document.getElementById('saveBtn');
+    if (saveBtn) saveBtn.addEventListener('click', saveChanges);
+    
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            window.location.href = '/dashboard.html';
+        });
+    }
+    
+    const timelineBtn = document.getElementById('timelineBtn');
+    if (timelineBtn) {
+        timelineBtn.addEventListener('click', () => {
+            window.location.href = `/timeline.html?dataset=${currentDatasetId}`;
+        });
+    }
+    
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = '/index.html';
+        });
+    }
 }
 
 async function saveChanges() {

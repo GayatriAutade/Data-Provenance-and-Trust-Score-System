@@ -89,22 +89,27 @@ function displayTimeline(versions) {
 }
 
 function setupEventListeners() {
-    document.getElementById('backBtn').addEventListener('click', () => {
-        window.location.href = `/edit-dataset.html?dataset=${currentDatasetId}`;
-    });
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            window.location.href = `/edit-dataset.html?dataset=${currentDatasetId}`;
+        });
+    }
 
-    document.getElementById('reportBtn').addEventListener('click', () => {
-        window.location.href = `/report.html?dataset=${currentDatasetId}`;
-    });
+    const dashboardBtn = document.getElementById('dashboardBtn');
+    if (dashboardBtn) {
+        dashboardBtn.addEventListener('click', () => {
+            window.location.href = '/dashboard.html';
+        });
+    }
 
-    document.getElementById('dashboardBtn').addEventListener('click', () => {
-        window.location.href = '/dashboard.html';
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        localStorage.removeItem('token');
-        window.location.href = '/index.html';
-    });
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = '/index.html';
+        });
+    }
 }
 
 function editDataset() {
