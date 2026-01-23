@@ -60,6 +60,7 @@ function displayDatasets(datasets) {
                 <button class="btn btn-small" onclick="editDataset(${dataset.id})">Edit</button>
                 <button class="btn btn-small" onclick="verifyDataset(${dataset.id})">Verify</button>
                 <button class="btn btn-small btn-trust" onclick="viewTrustScore(${dataset.id})">Trust Score</button>
+                <button class="btn btn-small btn-report" onclick="viewReport(${dataset.id})" style="background-color: #243b7a; color: white;">Report</button>
                 <button class="btn btn-small" onclick="viewTimeline(${dataset.id})">Timeline</button>
                 <button class="btn btn-small btn-danger" onclick="deleteDataset(${dataset.id})">Delete</button>
             </div>
@@ -103,6 +104,14 @@ function verifyDataset(datasetId) {
 
 function viewTrustScore(datasetId) {
     window.location.href = `/trust-score.html?dataset=${datasetId}`;
+}
+
+function viewReport(datasetId) {
+    window.location.href = `/report.html?dataset=${datasetId}`;
+}
+
+function downloadReport(datasetId) {
+    window.location.href = `/report.html?dataset=${datasetId}&download=true`;
 }
 
 function viewTimeline(datasetId) {

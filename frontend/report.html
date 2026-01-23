@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataset Report - Data Provenance & Trust System</title>
+    <link rel="stylesheet" href="css/report.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="main-header">
+        <h1>Data Provenance & Trust System</h1>
+        <div class="nav-buttons">
+            <button id="backBtn" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</button>
+            <button id="downloadBtn" class="btn btn-download"><i class="fas fa-file-pdf"></i> PDF Report</button>
+            <button id="logoutBtn" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="left-column">
+            <!-- Dataset Input Section -->
+            <section class="card dataset-input">
+                <div class="card-header">
+                    <h2>Dataset Input</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>Dataset ID:</label>
+                            <input type="text" id="datasetIdDisplay" value="flood_data_2024" readonly>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Source:</label>
+                                <span id="displaySource" class="input-value">User</span>
+                            </div>
+                            <div class="input-group">
+                                <label>Data Type:</label>
+                                <span id="displayType" class="input-value">CSV</span>
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Sensitivity Level:</label>
+                                <span id="displaySensitivity" class="input-value">Confidential (High)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logged Actions Section -->
+            <section class="card logged-actions">
+                <div class="card-header">
+                    <h2>Logged Actions</h2>
+                </div>
+                <div class="card-body">
+                    <table class="actions-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                                <th>Actor</th>
+                                <th>Integrity Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="actionsTableBody">
+                            <tr>
+                                <td>10:30 AM</td>
+                                <td><i class="fas fa-database"></i> <strong>Ingested</strong></td>
+                                <td>User</td>
+                                <td>Valid</td>
+                                <td><span class="status-badge valid">Valid</span></td>
+                            </tr>
+                            <tr>
+                                <td>12:15 PM</td>
+                                <td><i class="fas fa-sync"></i> <strong>Transformed Data</strong></td>
+                                <td>Analyst_A</td>
+                                <td>Valid</td>
+                                <td><span class="status-badge valid">Valid</span></td>
+                            </tr>
+                            <tr>
+                                <td>2:45 PM</td>
+                                <td><i class="fas fa-paper-plane"></i> <strong>Shared Data</strong></td>
+                                <td>Ministry_X</td>
+                                <td>Valid</td>
+                                <td><span class="status-badge valid">Valid</span></td>
+                            </tr>
+                            <tr>
+                                <td>3:20 PM</td>
+                                <td><i class="fas fa-exclamation-triangle"></i> <strong>Accessed</strong></td>
+                                <td>Unknown User</td>
+                                <td class="tampering-text">Tampering Detected!</td>
+                                <td><i class="fas fa-exclamation-triangle" style="color: var(--alert-red);"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Provenance Timeline Section -->
+            <section class="card provenance-timeline">
+                <div class="card-header">
+                    <h2>Provenance Timeline</h2>
+                </div>
+                <div class="card-body">
+                    <div class="timeline" id="reportTimeline">
+                        <div class="timeline-item">
+                            <span class="time">10:30 AM</span>
+                            <div class="dot"></div>
+                            <div class="content">
+                                <i class="fas fa-database"></i> INGESTED BY USER
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time">12:15 PM</span>
+                            <div class="dot"></div>
+                            <div class="content">
+                                <i class="fas fa-hand-paper"></i> Transformed Data <span class="actor">Analyst_A</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="time">2:45 PM</span>
+                            <div class="dot"></div>
+                            <div class="content">
+                                <i class="fas fa-paper-plane"></i> Shared Data <span class="actor">Ministry_X</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item alert">
+                            <span class="time">3:20 PM</span>
+                            <div class="dot alert"></div>
+                            <div class="content">
+                                <i class="fas fa-exclamation-triangle"></i> Accessed by <span class="actor alert">UNKNOWN USER</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="right-column">
+            <!-- Trust Score Section -->
+            <section class="card trust-score">
+                <div class="card-header">
+                    <h2>Trust Score</h2>
+                </div>
+                <div class="card-body">
+                    <div class="gauge-container">
+                        <svg viewBox="0 0 200 120" class="gauge">
+                            <path d="M20,100 A80,80 0 0,1 180,100" fill="none" stroke="#eee" stroke-width="15" />
+                            <path id="gaugePath" d="M20,100 A80,80 0 0,1 100,20" fill="none" stroke="url(#gradient)" stroke-width="15" />
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#f44336" />
+                                    <stop offset="50%" style="stop-color:#ffeb3b" />
+                                    <stop offset="100%" style="stop-color:#4caf50" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="score-display">
+                            <span class="score-value">53</span>
+                            <span class="score-status">MODERATE</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Integrity Validation Section -->
+            <section class="card integrity-validation">
+                <div class="card-header">
+                    <h2>Integrity Validation</h2>
+                </div>
+                <div class="card-body">
+                    <div class="validation-status alert">
+                        <i class="fas fa-shield-alt"></i>
+                        <div class="status-text">
+                            <h3>Tampering Detected!</h3>
+                            <p>Tampering Detected!</p>
+                        </div>
+                    </div>
+                    <div class="hash-info">
+                        <p>Integrity Hash: <span class="hash-value">5e08dbf4...144cdef9</span></p>
+                    </div>
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="warning-text">
+                            <h4>Evidence Integrity Broken -</h4>
+                            <p>Dataset cannot be used for audit or legal purposes</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/report.js"></script>
+</body>
+</html>

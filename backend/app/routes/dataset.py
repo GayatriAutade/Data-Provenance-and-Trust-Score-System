@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.dataset import Dataset
@@ -390,3 +391,33 @@ def verify_dataset(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Verification failed: {str(e)}"
         )
+
+@router.get("/{dataset_id}/download")
+def download_dataset(
+    dataset_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Download the dataset file"""
+    dataset = db.query(Dataset).filter(
+        Dataset.id == dataset_id,
+        Dataset.user_id == current_user.id
+    ).first()
+    
+    if not dataset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dataset not found"
+        )
+    
+    if not os.path.exists(dataset.file_path):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="File not found on disk"
+        )
+    
+    return FileResponse(
+        path=dataset.file_path,
+        filename=dataset.original_filename,
+        media_type='application/octet-stream'
+    )

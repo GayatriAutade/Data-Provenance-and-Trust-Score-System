@@ -278,6 +278,10 @@ function setupEventListeners() {
         window.location.href = `/timeline.html?dataset=${currentDatasetId}`;
     });
 
+    document.getElementById('reportBtn').addEventListener('click', () => {
+        window.location.href = `/report.html?dataset=${currentDatasetId}`;
+    });
+
     document.getElementById('editBtn').addEventListener('click', () => {
         window.location.href = `/edit-dataset.html?dataset=${currentDatasetId}`;
     });
