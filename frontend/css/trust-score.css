@@ -6,39 +6,93 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #F5F3ED;
     min-height: 100vh;
     color: #333;
-}
-
-.container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 20px;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-header {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+.navbar {
+    background: #364558;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 15px 40px;
+    width: 100%;
 }
 
-header h1 {
-    font-size: 24px;
-    color: #333;
-}
-
-nav {
+.nav-logo {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.logo-text {
+    color: #FFD993;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.nav-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #FFD993;
+    color: #364558;
+    text-decoration: none;
+}
+
+.nav-btn:hover {
+    background: #FFE6B8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.3);
+}
+
+.nav-btn.logout-btn {
+    background: rgba(255, 217, 147, 0.2);
+    color: #FFD993;
+    border: 1px solid #FFD993;
+}
+
+.nav-btn.logout-btn:hover {
+    background: rgba(255, 217, 147, 0.3);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.2);
+}
+
+.container {
+    flex: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 main {
@@ -49,7 +103,7 @@ main {
     width: 50px;
     height: 50px;
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #667eea;
+    border-top: 4px solid #364558;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 40px auto;
@@ -70,7 +124,7 @@ main {
     background: white;
     border-radius: 12px;
     padding: 40px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 10px 40px rgba(45, 62, 80, 0.15);
     width: 100%;
     max-width: 900px;
 }
@@ -78,7 +132,7 @@ main {
 .trust-score-card h2 {
     text-align: center;
     font-size: 28px;
-    color: #333;
+    color: #364558;
     margin-bottom: 40px;
 }
 
@@ -143,7 +197,7 @@ main {
 .score-number {
     font-size: 56px;
     font-weight: bold;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #364558 0%, #FFD993 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -153,7 +207,7 @@ main {
 .score-label {
     font-size: 16px;
     font-weight: 700;
-    color: #555;
+    color: #364558;
     margin-top: 8px;
     letter-spacing: 1.5px;
 }
@@ -277,39 +331,50 @@ main {
 }
 
 .btn-primary {
-    background: #667eea;
+    background: linear-gradient(135deg, #364558 0%, #2D3E50 100%);
     color: white;
 }
 
 .btn-primary:hover {
-    background: #5568d3;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 8px 24px rgba(45, 62, 80, 0.3);
 }
 
 .btn-secondary {
-    background: #6c757d;
-    color: white;
+    background: #D4BEA6;
+    color: #364558;
 }
 
 .btn-secondary:hover {
-    background: #5a6268;
+    background: #C29563;
     transform: translateY(-2px);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
     .container {
-        padding: 10px;
+        padding: 20px 10px;
     }
 
-    header {
+    .nav-container {
+        padding: 12px 20px;
+    }
+
+    .nav-logo {
+        gap: 8px;
+        font-size: 20px;
+    }
+
+    .nav-links {
+        gap: 10px;
         flex-direction: column;
-        gap: 15px;
+        width: 100%;
     }
 
-    header h1 {
-        font-size: 18px;
+    .nav-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+        width: 100%;
     }
 
     .trust-score-card {

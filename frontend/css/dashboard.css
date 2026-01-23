@@ -6,43 +6,106 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #F5F3ED;
     min-height: 100vh;
     color: #333;
+    display: flex;
+    flex-direction: column;
 }
 
-.container {
-    max-width: 1000px;
+.navbar {
+    background: #364558;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
-}
-
-header {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 15px 40px;
+    width: 100%;
 }
 
-header h1 {
-    font-size: 28px;
-    color: #333;
-}
-
-nav {
+.nav-logo {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.logo-text {
+    color: #FFD993;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.nav-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #FFD993;
+    color: #364558;
+    text-decoration: none;
+}
+
+.nav-btn:hover {
+    background: #FFE6B8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.3);
+}
+
+.nav-btn.logout-btn {
+    background: rgba(255, 217, 147, 0.2);
+    color: #FFD993;
+    border: 1px solid #FFD993;
+}
+
+.nav-btn.logout-btn:hover {
+    background: rgba(255, 217, 147, 0.3);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.2);
+}
+
+.container {
+    flex: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    width: 100%;
+}
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.dashboard-header h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #364558;
 }
 
 main {
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
 }
 
 .spinner {
@@ -68,13 +131,17 @@ main {
 .datasets-container {
     display: grid;
     gap: 20px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(45, 62, 80, 0.15);
 }
 
 .dataset-card {
     background: #f8f9fa;
     padding: 20px;
     border-radius: 8px;
-    border-left: 4px solid #667eea;
+    border-left: 4px solid #FFD993;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -93,7 +160,7 @@ main {
 
 .dataset-info h3 {
     font-size: 18px;
-    color: #333;
+    color: #364558;
     margin-bottom: 10px;
     word-break: break-word;
 }
@@ -139,63 +206,68 @@ main {
 }
 
 .btn-primary {
-    background: #667eea;
+    background: #364558;
     color: white;
 }
 
 .btn-primary:hover {
-    background: #5568d3;
+    background: #2D3E50;
+    box-shadow: 0 4px 12px rgba(54, 69, 88, 0.3);
 }
 
 .btn-secondary {
-    background: #6c757d;
-    color: white;
+    background: #D4BEA6;
+    color: #364558;
 }
 
 .btn-secondary:hover {
-    background: #5a6268;
+    background: #C29563;
 }
 
 .btn-danger {
-    background: #dc3545;
+    background: #C1440E;
     color: white;
 }
 
 .btn-danger:hover {
-    background: #c82333;
+    background: #A83A0A;
 }
 
 .btn-small {
     padding: 8px 14px;
     font-size: 13px;
-    background: #667eea;
+    background: #364558;
     color: white;
 }
 
 .btn-small:hover {
-    background: #5568d3;
+    background: #2D3E50;
 }
 
 .btn-small.btn-danger {
-    background: #dc3545;
+    background: #C1440E;
 }
 
 .btn-small.btn-danger:hover {
-    background: #c82333;
+    background: #A83A0A;
 }
 
 .btn-small.btn-trust {
-    background: #FF6B9D;
+    background: #FFD993;
+    color: #364558;
 }
 
 .btn-small.btn-trust:hover {
-    background: #E85A8C;
+    background: #FFE6B8;
 }
 
 .empty-state {
     text-align: center;
     padding: 60px 20px;
     color: #666;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(45, 62, 80, 0.15);
 }
 
 .empty-state p {
@@ -204,7 +276,7 @@ main {
 }
 
 .empty-state a {
-    color: #667eea;
+    color: #FFD993;
     text-decoration: none;
     font-weight: 600;
 }
@@ -231,8 +303,29 @@ main {
         min-width: 80px;
     }
 
-    header {
-        flex-direction: column;
-        gap: 15px;
+    .nav-container {
+        padding: 12px 20px;
+    }
+
+    .nav-logo {
+        gap: 8px;
+        font-size: 20px;
+    }
+
+    .nav-links {
+        gap: 10px;
+    }
+
+    .nav-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .container {
+        padding: 20px 10px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 28px;
     }
 }
