@@ -6,74 +6,206 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #F5F3ED;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    background: #364558;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    width: 100%;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.logo-text {
+    color: #FFD993;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-link {
+    color: #B8C5D6;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s;
+    padding: 8px 16px;
+    border-radius: 6px;
+}
+
+.nav-link:hover {
+    color: white;
+    background: rgba(255, 217, 147, 0.1);
+}
+
+.nav-link.active {
+    color: #FFD993;
+    background: rgba(255, 217, 147, 0.15);
+}
+
+.auth-container {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    min-height: calc(100vh - 60px);
+}
+
+.auth-left {
+    flex: 1;
+    background: linear-gradient(135deg, #364558 0%, #2D3E50 100%);
+    padding: 60px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.left-content {
+    max-width: 500px;
+}
+
+.left-content h2 {
+    font-size: 42px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #FFD993;
+    line-height: 1.3;
+}
+
+.left-content p {
+    font-size: 16px;
+    color: #B8C5D6;
+    margin-bottom: 40px;
+    line-height: 1.6;
+}
+
+.features {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 16px;
+    color: #D4BEA6;
+}
+
+.feature-icon {
+    font-size: 24px;
+    color: #FFD993;
+    font-weight: bold;
+}
+
+.auth-right {
+    flex: 1;
+    background: #F5F3ED;
+    padding: 60px 40px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.auth-container {
-    width: 100%;
-    max-width: 450px;
-    padding: 20px;
-}
-
 .auth-box {
     background: white;
-    padding: 40px;
-    border-radius: 10px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 50px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(45, 62, 80, 0.15);
+    width: 100%;
+    max-width: 420px;
 }
 
 .auth-box h1 {
-    font-size: 28px;
-    color: #333;
+    font-size: 32px;
+    color: #364558;
     margin-bottom: 10px;
     text-align: center;
+    font-weight: 700;
 }
 
 .subtitle {
-    color: #666;
+    color: #B8C5D6;
     text-align: center;
-    margin-bottom: 30px;
-    font-size: 14px;
+    margin-bottom: 35px;
+    font-size: 15px;
 }
 
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .form-group label {
     display: block;
     margin-bottom: 8px;
-    color: #333;
-    font-weight: 500;
+    color: #364558;
+    font-weight: 600;
     font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .form-group input {
     width: 100%;
     padding: 12px 15px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid #D4BEA6;
     border-radius: 6px;
     font-size: 14px;
-    transition: border-color 0.3s;
+    transition: all 0.3s;
+    background: #FAFAF8;
+    color: #364558;
+}
+
+.form-group input::placeholder {
+    color: #B8C5D6;
 }
 
 .form-group input:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: #FFD993;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(255, 217, 147, 0.1);
 }
 
 .error-message {
-    color: #e74c3c;
-    font-size: 14px;
+    color: #C1440E;
+    font-size: 13px;
     margin-bottom: 15px;
-    padding: 10px;
-    background: #fdeaea;
-    border-radius: 5px;
+    padding: 12px 15px;
+    background: #FFF3E0;
+    border-radius: 6px;
     display: none;
+    border-left: 4px solid #FFD993;
 }
 
 .error-message.show {
@@ -82,20 +214,23 @@ body {
 
 .btn-primary {
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 13px;
+    background: linear-gradient(135deg, #364558 0%, #2D3E50 100%);
     color: white;
     border: none;
     border-radius: 6px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 8px 24px rgba(45, 62, 80, 0.3);
+    background: linear-gradient(135deg, #2D3E50 0%, #364558 100%);
 }
 
 .btn-primary:active {
@@ -104,17 +239,68 @@ body {
 
 .switch-auth {
     text-align: center;
-    margin-top: 20px;
-    color: #666;
+    margin-top: 24px;
+    color: #B8C5D6;
     font-size: 14px;
 }
 
 .switch-auth a {
-    color: #667eea;
+    color: #FFD993;
     text-decoration: none;
     font-weight: 600;
+    transition: color 0.3s;
 }
 
 .switch-auth a:hover {
-    text-decoration: underline;
+    color: #364558;
+}
+
+@media (max-width: 768px) {
+    .auth-container {
+        flex-direction: column;
+    }
+
+    .auth-left {
+        padding: 40px 30px;
+        min-height: auto;
+    }
+
+    .left-content h2 {
+        font-size: 28px;
+    }
+
+    .left-content p {
+        font-size: 14px;
+    }
+
+    .auth-right {
+        padding: 40px 30px;
+        min-height: auto;
+    }
+
+    .auth-box {
+        padding: 40px 30px;
+    }
+
+    .auth-box h1 {
+        font-size: 24px;
+    }
+
+    .nav-container {
+        padding: 12px 20px;
+    }
+
+    .nav-logo {
+        gap: 8px;
+        font-size: 20px;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .nav-link {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
 }

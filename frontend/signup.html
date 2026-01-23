@@ -7,35 +7,71 @@
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🔐</span>
+                <span class="logo-text">DataProve</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Login</a>
+                <a href="signup.html" class="nav-link active">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
     <div class="auth-container">
-        <div class="auth-box">
-            <h1>Sign Up</h1>
-            <p class="subtitle">Create your Data Provenance Engine account</p>
-            
-            <form id="signupForm">
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+        <div class="auth-left">
+            <div class="left-content">
+                <h2>Data Provenance & Trust Score Engine</h2>
+                <p>Ensure dataset integrity, track changes transparently, and build trust through cryptographic verification</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Track dataset lineage</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Verify data authenticity</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Generate trust scores</span>
+                    </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-box">
+                <h1>Sign Up</h1>
+                <p class="subtitle">Create your account</p>
                 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="Enter your password">
-                </div>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required placeholder="Enter your email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
+                    </div>
+                    
+                    <div id="errorMessage" class="error-message"></div>
+                    
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                </form>
                 
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
-                </div>
-                
-                <div id="errorMessage" class="error-message"></div>
-                
-                <button type="submit" class="btn-primary">Sign Up</button>
-            </form>
-            
-            <p class="switch-auth">
-                Already have an account? <a href="index.html">Login</a>
-            </p>
+                <p class="switch-auth">
+                    Already have an account? <a href="index.html">Login here</a>
+                </p>
+            </div>
         </div>
     </div>
     
