@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataset Timeline - Data Provenance Engine</title>
+    <link rel="stylesheet" href="css/timeline.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dataset Timeline</h1>
+            <nav>
+                <button id="backBtn" class="btn btn-secondary">Back to Dataset</button>
+                <button id="dashboardBtn" class="btn btn-secondary">Dashboard</button>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </nav>
+        </header>
+
+        <main>
+            <div class="dataset-header">
+                <h2 id="datasetName">Loading...</h2>
+                <p id="datasetInfo"></p>
+            </div>
+
+            <div class="timeline-container">
+                <div id="timelineContent" class="timeline">
+                    <!-- Timeline entries will be loaded here -->
+                </div>
+
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <p>No version history yet. <a href="#" onclick="editDataset()">Edit this dataset</a> to create a version.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/timeline.js"></script>
+</body>
+</html>

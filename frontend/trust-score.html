@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trust Score - Data Provenance Engine</title>
+    <link rel="stylesheet" href="css/trust-score.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dataset Trust Score</h1>
+            <nav>
+                <button id="backBtn" class="btn btn-secondary">Back</button>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </nav>
+        </header>
+
+        <main>
+            <div id="loadingSpinner" class="spinner" style="display: block;"></div>
+            
+            <div id="trustScoreContainer" style="display: none;">
+                <!-- Trust Score Content -->
+                <div class="content-wrapper">
+                    <div class="trust-score-card">
+                        <h2 id="datasetName">Dataset Name</h2>
+                        
+                        <!-- Trust Score Gauge -->
+                        <div class="gauge-container">
+                            <div class="circular-gauge">
+                                <svg viewBox="0 0 200 140" class="gauge-svg">
+                                    <!-- Background arc outline -->
+                                    <path d="M 30 120 A 80 80 0 0 1 170 120" stroke="#e0e0e0" stroke-width="12" fill="none" stroke-linecap="round"/>
+                                    
+                                    <!-- Red arc (left side - 0-33%) -->
+                                    <path d="M 30 120 A 80 80 0 0 1 70 45" stroke="#F44336" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
+                                    
+                                    <!-- Yellow arc (middle - 33-67%) -->
+                                    <path d="M 70 45 A 80 80 0 0 1 130 45" stroke="#FFC107" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
+                                    
+                                    <!-- Green arc (right side - 67-100%) -->
+                                    <path d="M 130 45 A 80 80 0 0 1 170 120" stroke="#4CAF50" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
+                                    
+                                    <!-- Needle -->
+                                    <g id="needle" class="needle">
+                                        <circle cx="100" cy="120" r="6" fill="white" stroke="#333" stroke-width="2"/>
+                                        <line x1="100" y1="120" x2="100" y2="35" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+                                        <polygon points="100,32 97,40 103,40" fill="#333"/>
+                                    </g>
+                                    
+                                    <!-- Center dot -->
+                                    <circle cx="100" cy="120" r="9" fill="white" stroke="#333" stroke-width="2"/>
+                                    <circle cx="100" cy="120" r="5" fill="#667eea"/>
+                                </svg>
+                            </div>
+                            
+                            <div class="score-display">
+                                <div class="score-number" id="scoreNumber">--</div>
+                                <div class="score-label" id="scoreLabel">CALCULATING...</div>
+                            </div>
+                        </div>
+
+                        <!-- Trust Factors -->
+                        <div class="trust-factors">
+                            <h3>Trust Factors</h3>
+                            <div class="factors-list">
+                                <div class="factor">
+                                    <span class="factor-name">Authenticity</span>
+                                    <div class="factor-bar">
+                                        <div class="factor-fill" id="authenticityFill"></div>
+                                    </div>
+                                    <span class="factor-value" id="authenticityValue">--</span>
+                                </div>
+
+                                <div class="factor">
+                                    <span class="factor-name">Version History</span>
+                                    <div class="factor-bar">
+                                        <div class="factor-fill" id="versionFill"></div>
+                                    </div>
+                                    <span class="factor-value" id="versionValue">--</span>
+                                </div>
+
+                                <div class="factor">
+                                    <span class="factor-name">Stability</span>
+                                    <div class="factor-bar">
+                                        <div class="factor-fill" id="stabilityFill"></div>
+                                    </div>
+                                    <span class="factor-value" id="stabilityValue">--</span>
+                                </div>
+
+                                <div class="factor">
+                                    <span class="factor-name">Age (Recency)</span>
+                                    <div class="factor-bar">
+                                        <div class="factor-fill" id="ageFill"></div>
+                                    </div>
+                                    <span class="factor-value" id="ageValue">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trust Assessment -->
+                        <div class="trust-assessment">
+                            <h3>Assessment</h3>
+                            <p id="assessmentText">Loading assessment...</p>
+                            <div class="dataset-info">
+                                <p><strong>File:</strong> <span id="fileName">--</span></p>
+                                <p><strong>Size:</strong> <span id="fileSize">--</span></p>
+                                <p><strong>Uploaded:</strong> <span id="uploadDate">--</span></p>
+                                <p><strong>Total Versions:</strong> <span id="versionCount">--</span></p>
+                                <p><strong>Last Modified:</strong> <span id="lastModified">--</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button id="verifyBtn" class="btn btn-primary">Verify Dataset</button>
+                            <button id="timelineBtn" class="btn btn-secondary">View Timeline</button>
+                            <button id="editBtn" class="btn btn-secondary">Edit Dataset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/trust-score.js"></script>
+</body>
+</html>

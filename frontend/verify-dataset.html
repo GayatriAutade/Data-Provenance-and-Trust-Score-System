@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Dataset - Data Provenance Engine</title>
+    <link rel="stylesheet" href="css/verify-dataset.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dataset Verification</h1>
+            <nav>
+                <button id="backBtn" class="btn btn-secondary">Back</button>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </nav>
+        </header>
+
+        <main>
+            <div id="loadingSpinner" class="spinner"></div>
+
+            <div id="verificationResult" class="verification-result" style="display: none;">
+                <div id="statusCard" class="status-card">
+                    <div class="status-icon" id="statusIcon"></div>
+                    <h2 id="statusTitle"></h2>
+                    <p id="statusMessage"></p>
+                </div>
+
+                <div class="verification-details">
+                    <div class="detail-section">
+                        <h3>Dataset Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Filename</label>
+                                <span id="filename"></span>
+                            </div>
+                            <div class="info-item">
+                                <label>Status</label>
+                                <span id="status" class="status-badge"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Hash Verification</h3>
+                        <div class="hash-comparison">
+                            <div class="hash-item">
+                                <label>Original Hash (Upload)</label>
+                                <code id="originalHash"></code>
+                            </div>
+                            <div class="hash-item">
+                                <label>Current Hash (Now)</label>
+                                <code id="currentHash"></code>
+                            </div>
+                            <div class="hash-match" id="hashMatch"></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Timeline Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Uploaded</label>
+                                <span id="uploadDate"></span>
+                            </div>
+                            <div class="info-item">
+                                <label>Last Modified</label>
+                                <span id="lastModified"></span>
+                            </div>
+                            <div class="info-item">
+                                <label>Versions Created</label>
+                                <span id="versionCount"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="viewTimelineBtn" class="btn btn-primary">View Timeline</button>
+                        <button id="viewDatasetBtn" class="btn btn-secondary">View Dataset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorState" class="error-state" style="display: none;">
+                <p id="errorMessage"></p>
+                <button onclick="location.href='/dashboard.html'" class="btn btn-primary">Back to Dashboard</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/verify-dataset.js"></script>
+</body>
+</html>
