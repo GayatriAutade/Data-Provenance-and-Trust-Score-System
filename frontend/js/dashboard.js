@@ -147,7 +147,19 @@ function formatFileSize(bytes) {
 }
 
 function formatDate(dateString) {
-    return new Date(dateString).toLocaleString();
+    if (!dateString) return 'N/A';
+    try {
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        const date = new Date(normalizedDateString);
+        return isNaN(date.getTime()) ? dateString : date.toLocaleString();
+    } catch (e) {
+        return dateString;
+    }
 }
 
 function escapeHtml(text) {

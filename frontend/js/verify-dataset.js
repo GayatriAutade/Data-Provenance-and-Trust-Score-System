@@ -125,8 +125,18 @@ function hideSpinner() {
 }
 
 function formatDateTime(dateString) {
+    if (!dateString) return 'N/A';
     try {
-        const date = new Date(dateString);
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        
+        const date = new Date(normalizedDateString);
+        if (isNaN(date.getTime())) return dateString;
+        
         return date.toLocaleString('en-US', {
             year: 'numeric',
             month: 'short',

@@ -10,7 +10,7 @@ from ..utils.hash_generator import generate_file_hash
 from ..utils.diff_utils import get_diff_summary
 import os
 import shutil
-from datetime import datetime
+from datetime import datetime, timezone
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/datasets", tags=["Datasets"])
@@ -35,7 +35,7 @@ async def upload_dataset(
         file_hash = generate_file_hash(file_content)
         
         # Create unique filename
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_")
         filename = f"{timestamp}{file.filename}"
         file_path = os.path.join(UPLOAD_DIR, filename)
         
@@ -119,7 +119,7 @@ async def update_dataset(
         file_content = await file.read()
         file_hash = generate_file_hash(file_content)
         
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_")
         filename = f"{timestamp}{file.filename}"
         file_path = os.path.join(UPLOAD_DIR, filename)
         
@@ -132,7 +132,7 @@ async def update_dataset(
         dataset.file_path = file_path
         dataset.file_hash = file_hash
         dataset.file_size = len(file_content)
-        dataset.last_modified = datetime.utcnow()
+        dataset.last_modified = datetime.now(timezone.utc)
         
         db.commit()
         db.refresh(dataset)
@@ -284,7 +284,7 @@ def save_dataset_version(
         # Update only last_modified and file_size, NOT the hash
         # Original hash must never change for verification to work
         dataset.file_size = len(request.content.encode('utf-8'))
-        dataset.last_modified = datetime.utcnow()
+        dataset.last_modified = datetime.now(timezone.utc)
         
         db.commit()
         db.refresh(version)

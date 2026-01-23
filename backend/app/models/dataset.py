@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Index
-from datetime import datetime
+from datetime import datetime, timezone
 from ..database import Base
 
 class Dataset(Base):
@@ -12,8 +12,8 @@ class Dataset(Base):
     file_path = Column(String, nullable=False)
     file_hash = Column(String, nullable=False)
     file_size = Column(Integer, nullable=False)
-    upload_date = Column(DateTime, default=datetime.utcnow)
-    last_modified = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    upload_date = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    last_modified = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     # Add composite index for common queries
     __table_args__ = (

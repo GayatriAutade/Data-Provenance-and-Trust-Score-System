@@ -39,7 +39,7 @@ async function loadTimeline() {
 
         const dataset = await datasetResponse.json();
         document.getElementById('datasetName').textContent = dataset.original_filename;
-        document.getElementById('datasetInfo').textContent = `Uploaded: ${new Date(dataset.upload_date).toLocaleString()} | Size: ${formatFileSize(dataset.file_size)} | Hash: ${dataset.file_hash.substring(0, 16)}...`;
+        document.getElementById('datasetInfo').textContent = `Uploaded: ${formatDateTime(dataset.upload_date)} | Size: ${formatFileSize(dataset.file_size)} | Hash: ${dataset.file_hash.substring(0, 16)}...`;
 
         // Load versions
         const versionsResponse = await fetch(`/datasets/${currentDatasetId}/versions`, {
@@ -89,9 +89,22 @@ function displayTimeline(versions) {
 }
 
 function formatDateTime(dateString) {
+    if (!dateString) return 'N/A';
     try {
-        const date = new Date(dateString);
-        // Format: Jan 21, 2026, 12:30 PM
+        // If the date string doesn't have a timezone indicator, treat it as UTC
+        let normalizedDateString = dateString;
+        if (typeof dateString === 'string' && !dateString.includes('Z') && !dateString.includes('+')) {
+            // Check if it's an ISO-like string (has T or looks like YYYY-MM-DD HH:MM:SS)
+            if (dateString.includes('-') && (dateString.includes('T') || dateString.includes(' '))) {
+                normalizedDateString = dateString.replace(' ', 'T') + 'Z';
+            }
+        }
+        
+        const date = new Date(normalizedDateString);
+        // Check if date is valid
+        if (isNaN(date.getTime())) return dateString;
+        
+        // Format: Jan 21, 2026, 12:30:45 PM
         return date.toLocaleString('en-US', {
             year: 'numeric',
             month: 'short',
