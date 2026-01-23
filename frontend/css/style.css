@@ -6,100 +6,223 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #F5F3ED;
     min-height: 100vh;
-    color: #333;
+    display: flex;
+    flex-direction: column;
 }
 
-.container {
-    max-width: 900px;
+.navbar {
+    background: #364558;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
-}
-
-header {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 15px 40px;
+    width: 100%;
 }
 
-header h1 {
-    font-size: 28px;
-    color: #333;
-}
-
-nav {
+.nav-logo {
     display: flex;
-    gap: 10px;
-}
-
-main {
-    background: white;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-}
-
-.welcome-section {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.welcome-section h2 {
+    align-items: center;
+    gap: 12px;
     font-size: 24px;
-    color: #333;
-    margin-bottom: 10px;
+    font-weight: 700;
+    color: white;
 }
 
-.welcome-section p {
-    color: #666;
-    font-size: 16px;
+.logo-icon {
+    font-size: 28px;
 }
 
-.upload-section {
-    background: #f8f9fa;
-    padding: 30px;
-    border-radius: 8px;
-    margin-bottom: 30px;
-    border: 2px dashed #667eea;
+.logo-text {
+    color: #FFD993;
 }
 
-.upload-section h3 {
-    margin-bottom: 20px;
-    color: #333;
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
 }
 
-.file-input-wrapper {
+.nav-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #FFD993;
+    color: #364558;
+    text-decoration: none;
+}
+
+.nav-btn:hover {
+    background: #FFE6B8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.3);
+}
+
+.nav-btn.logout-btn {
+    background: rgba(255, 217, 147, 0.2);
+    color: #FFD993;
+    border: 1px solid #FFD993;
+}
+
+.nav-btn.logout-btn:hover {
+    background: rgba(255, 217, 147, 0.3);
+    box-shadow: 0 4px 12px rgba(255, 217, 147, 0.2);
+}
+
+.upload-container {
+    flex: 1;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    padding: 40px 20px;
+    min-height: calc(100vh - 60px);
 }
 
-#fileInput {
-    display: none;
+.upload-container main {
+    width: 100%;
+    max-width: 900px;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
 }
 
-.file-label {
-    display: inline-block;
-    padding: 15px 30px;
-    background: #667eea;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background 0.3s;
-    min-width: 250px;
+.upload-hero {
     text-align: center;
+    margin-bottom: 50px;
+    color: #2C1810;
 }
 
-.file-label:hover {
-    background: #5568d3;
+.upload-hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #2C1810;
+}
+
+.upload-hero p {
+    font-size: 20px;
+    color: #8B6F47;
+    font-weight: 300;
+}
+
+.upload-section {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.drag-drop-area {
+    border: 3px dashed #1E88E5;
+    border-radius: 12px;
+    padding: 60px 40px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    background: linear-gradient(135deg, #F8F9FA 0%, #E8EFF7 100%);
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.drag-drop-area:hover {
+    border-color: #1565C0;
+    background: linear-gradient(135deg, #F0F4FF 0%, #E0EEFF 100%);
+    box-shadow: 0 8px 24px rgba(30, 136, 229, 0.15);
+}
+
+.drag-drop-area.dragover {
+    border-color: #1565C0;
+    background: linear-gradient(135deg, #E0EEFF 0%, #D0E8FF 100%);
+    box-shadow: 0 12px 32px rgba(30, 136, 229, 0.25);
+}
+
+.drag-drop-content {
+    pointer-events: none;
+}
+
+.drag-drop-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    color: #1E88E5;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+
+.drag-drop-area:hover .drag-drop-icon {
+    opacity: 1;
+}
+
+.drag-drop-content h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.drag-drop-content p {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.file-hint {
+    display: block;
+    font-size: 13px;
+    color: #999;
+    font-weight: 400;
+}
+
+.status-message {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    display: none;
+    font-weight: 500;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.status-message.success {
+    display: block;
+    background: #D4EDDA;
+    color: #155724;
+    border: 1px solid #C3E6CB;
+}
+
+.status-message.error {
+    display: block;
+    background: #F8D7DA;
+    color: #721C24;
+    border: 1px solid #F5C6CB;
 }
 
 .btn {
@@ -113,32 +236,23 @@ main {
 }
 
 .btn-primary {
-    background: #667eea;
+    background: linear-gradient(135deg, #FF8C42 0%, #E85D3A 100%);
     color: white;
 }
 
 .btn-primary:hover {
-    background: #5568d3;
+    background: linear-gradient(135deg, #E85D3A 0%, #D64A2D 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(255, 140, 66, 0.4);
 }
 
 .btn-secondary {
-    background: #6c757d;
+    background: #D4A574;
     color: white;
 }
 
 .btn-secondary:hover {
-    background: #5a6268;
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: white;
-}
-
-.btn-danger:hover {
-    background: #c82333;
+    background: #C29563;
 }
 
 .btn-small {
@@ -146,32 +260,88 @@ main {
     font-size: 14px;
 }
 
-.status-message {
-    margin-top: 15px;
-    padding: 12px 15px;
-    border-radius: 6px;
-    display: none;
+@media (max-width: 768px) {
+    .upload-hero h1 {
+        font-size: 32px;
+    }
+
+    .upload-hero p {
+        font-size: 16px;
+    }
+
+    .upload-section {
+        padding: 30px 20px;
+    }
+
+    .drag-drop-area {
+        padding: 40px 20px;
+        min-height: 250px;
+    }
+
+    .drag-drop-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .drag-drop-content h3 {
+        font-size: 18px;
+    }
+
+    .drag-drop-content p {
+        font-size: 14px;
+    }
+
+    .nav-container {
+        padding: 12px 20px;
+    }
+
+    .nav-logo {
+        gap: 8px;
+        font-size: 20px;
+    }
+
+    .nav-links {
+        gap: 10px;
+    }
+
+    .nav-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
 }
 
-.status-message.success {
-    display: block;
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
+@media (max-width: 600px) {
+    .upload-container {
+        padding: 20px 10px;
+    }
 
-.status-message.error {
-    display: block;
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
+    .upload-hero h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
 
-.action-buttons {
-    text-align: center;
-    margin-top: 30px;
-}
+    .upload-hero p {
+        font-size: 14px;
+    }
 
-.action-buttons .btn {
-    margin-right: 10px;
+    .upload-section {
+        padding: 20px;
+    }
+
+    .drag-drop-area {
+        padding: 30px 15px;
+        min-height: 200px;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .nav-btn {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
 }

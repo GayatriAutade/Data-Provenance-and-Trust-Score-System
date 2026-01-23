@@ -7,17 +7,26 @@
     <link rel="stylesheet" href="css/edit-dataset.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1 id="datasetTitle">Edit Dataset</h1>
-            <nav>
-                <button id="backBtn" class="btn btn-secondary">Back</button>
-                <button id="timelineBtn" class="btn btn-secondary">Timeline</button>
-                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
-            </nav>
-        </header>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🔐</span>
+                <span class="logo-text">DataProve</span>
+            </div>
+            <div class="nav-links">
+                <button id="backBtn" class="btn nav-btn">Back to Dashboard</button>
+                <button id="timelineBtn" class="btn nav-btn">Timeline</button>
+                <button id="logoutBtn" class="btn nav-btn logout-btn">Logout</button>
+            </div>
+        </div>
+    </nav>
 
+    <div class="container">
         <main>
+            <div class="editor-header">
+                <h1 id="datasetTitle">Edit Dataset</h1>
+            </div>
+
             <div class="editor-container">
                 <div class="editor-toolbar">
                     <input type="text" id="descriptionInput" placeholder="Describe your changes (optional)" class="change-description">

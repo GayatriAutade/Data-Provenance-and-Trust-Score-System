@@ -3,38 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Provenance Engine</title>
+    <title>Data Provenance Engine - Upload</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Data Provenance Engine</h1>
-            <nav>
-                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
-            </nav>
-        </header>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🔐</span>
+                <span class="logo-text">DataProve</span>
+            </div>
+            <div class="nav-links">
+                <button id="viewDatasetsBtn" class="btn nav-btn">View My Datasets</button>
+                <button id="logoutBtn" class="btn nav-btn logout-btn">Logout</button>
+            </div>
+        </div>
+    </nav>
 
+    <div class="upload-container">
         <main>
-            <div class="welcome-section">
-                <h2>Welcome to Data Provenance Engine</h2>
-                <p>Manage and track your datasets with ease</p>
+            <div class="upload-hero">
+                <h1>Upload & Manage Datasets</h1>
+                <p>Secure. Tracked. Verified.</p>
             </div>
 
             <div class="upload-section">
-                <h3>Upload Dataset</h3>
                 <form id="uploadForm">
-                    <div class="file-input-wrapper">
-                        <input type="file" id="fileInput" accept=".csv,.json,.xlsx,.xls" required>
-                        <label for="fileInput" class="file-label">Choose File (CSV, JSON, XLSX)</label>
+                    <div class="drag-drop-area" id="dragDropArea">
+                        <div class="drag-drop-content">
+                            <svg class="drag-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <h3>Drag and drop your dataset</h3>
+                            <p>or click to browse</p>
+                            <span class="file-hint">CSV, JSON, XLSX up to 10MB</span>
+                        </div>
+                        <input type="file" id="fileInput" accept=".csv,.json,.xlsx,.xls" required hidden>
                     </div>
-                    <button type="submit" class="btn btn-primary">Upload</button>
+                    <div id="uploadStatus" class="status-message"></div>
                 </form>
-                <div id="uploadStatus" class="status-message"></div>
-            </div>
-
-            <div class="action-buttons">
-                <button id="viewDatasetsBtn" class="btn btn-primary">View My Datasets</button>
             </div>
         </main>
     </div>
