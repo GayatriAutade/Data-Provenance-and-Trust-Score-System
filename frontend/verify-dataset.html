@@ -15,6 +15,14 @@
             </div>
             <div class="nav-links">
                 <button id="backBtn" class="btn nav-btn">Back to Dashboard</button>
+                <div class="account-menu">
+                    <button id="accountBtn" class="btn nav-btn account-btn">
+                        <span class="account-icon">👤</span>
+                    </button>
+                    <div id="accountDropdown" class="account-dropdown" style="display: none;">
+                        <div class="account-email" id="accountEmail">Loading...</div>
+                    </div>
+                </div>
                 <button id="logoutBtn" class="btn nav-btn logout-btn">Logout</button>
             </div>
         </div>
@@ -97,5 +105,38 @@
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/verify-dataset.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setupAccountMenu();
+        });
+        
+        function setupAccountMenu() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const accountBtn = document.getElementById('accountBtn');
+            const accountDropdown = document.getElementById('accountDropdown');
+            if (accountBtn && accountDropdown) {
+                accountBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    accountDropdown.style.display = accountDropdown.style.display === 'none' ? 'block' : 'none';
+                });
+
+                document.addEventListener('click', () => {
+                    accountDropdown.style.display = 'none';
+                });
+
+                fetch('/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                .then(res => res.json())
+                .then(user => {
+                    const accountEmail = document.getElementById('accountEmail');
+                    if (accountEmail) accountEmail.textContent = user.email;
+                })
+                .catch(err => console.error('Error loading email:', err));
+            }
+        }
+    </script>
 </body>
 </html>

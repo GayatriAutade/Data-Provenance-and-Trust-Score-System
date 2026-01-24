@@ -6,6 +6,7 @@ from ..database import get_db
 from ..models.dataset import Dataset
 from ..models.dataset_version import DatasetVersion
 from ..models.dataset_share import DatasetShare
+
 from ..models.user import User
 from ..schemas.dataset import DatasetResponse
 from ..utils.auth_utils import get_current_user
@@ -595,17 +596,8 @@ def verify_dataset(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Verify if dataset has been tampered with - Owner only"""
-    dataset = db.query(Dataset).filter(
-        Dataset.id == dataset_id,
-        Dataset.user_id == current_user.id
-    ).first()
-    
-    if not dataset:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dataset not found or you are not the owner"
-        )
+    """Verify if dataset has been tampered with"""
+    dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
     try:
         # Read current file and calculate its hash
@@ -697,3 +689,9 @@ def get_dataset_trust_score(
         "factors": score_result["factors"],
         "is_authentic": verify_data["is_authentic"]
     }
+
+
+
+
+
+

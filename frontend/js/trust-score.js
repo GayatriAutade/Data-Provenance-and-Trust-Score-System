@@ -50,6 +50,7 @@ async function loadTrustScore() {
         // Display results
         displayTrustScore(dataset, trustData, versions, verifyData);
         displayDatasetInfo(dataset, versions);
+        setupAccessControls(dataset);
 
     } catch (error) {
         alert('Error loading trust score: ' + error.message);
@@ -75,11 +76,13 @@ function displayTrustScore(dataset, trustData, versions, verifyData) {
         scoreLabelEl.textContent = trustData.level;
     }
     
-    // Update gauge needle rotation (-90 to +90 degrees for semicircle)
-    const angle = (trustData.score / 100) * 180 - 90;
-    const needle = document.getElementById('needle');
-    if (needle) {
-        needle.setAttribute('style', `transform: rotate(${angle}deg); transform-origin: 100px 120px;`);
+    // Update gauge progress arc using stroke-dasharray
+    // Circumference of the arc: ~251.2 pixels for the arc path
+    const circumference = 251.2;
+    const offset = circumference - (trustData.score / 100) * circumference;
+    const gaugePath = document.getElementById('gaugePath');
+    if (gaugePath) {
+        gaugePath.style.strokeDasharray = `${circumference - offset} ${circumference}`;
     }
 
     // Update factor bars
@@ -92,12 +95,6 @@ function displayTrustScore(dataset, trustData, versions, verifyData) {
     const assessmentText = getAssessmentText(trustData, verifyData);
     const assessmentEl = document.getElementById('assessmentText');
     if (assessmentEl) assessmentEl.textContent = assessmentText;
-
-    // Add class to gauge container for color coding
-    const container = document.querySelector('.gauge-container');
-    if (container) {
-        container.className = `gauge-container ${getTrustLevelClass(trustData.score)}`;
-    }
 }
 
 function updateFactorBar(factor, score, maxScore) {
@@ -171,6 +168,17 @@ function displayDatasetInfo(dataset, versions) {
             elements.lastModified.textContent = formatDateTime(lastVersion.created_at);
         } else {
             elements.lastModified.textContent = 'Never modified';
+        }
+    }
+}
+
+function setupAccessControls(dataset) {
+    const editBtn = document.getElementById('editBtn');
+    if (editBtn) {
+        if (dataset.access_level === 'edit' || dataset.access_level === 'owner') {
+            editBtn.style.display = 'block';
+        } else {
+            editBtn.style.display = 'none';
         }
     }
 }

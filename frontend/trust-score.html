@@ -15,6 +15,14 @@
             </div>
             <div class="nav-links">
                 <button id="backBtn" class="btn nav-btn">Back to Dashboard</button>
+                <div class="account-menu">
+                    <button id="accountBtn" class="btn nav-btn account-btn">
+                        <span class="account-icon">👤</span>
+                    </button>
+                    <div id="accountDropdown" class="account-dropdown" style="display: none;">
+                        <div class="account-email" id="accountEmail">Loading...</div>
+                    </div>
+                </div>
                 <button id="logoutBtn" class="btn nav-btn logout-btn">Logout</button>
             </div>
         </div>
@@ -32,36 +40,20 @@
                         
                         <!-- Trust Score Gauge -->
                         <div class="gauge-container">
-                            <div class="circular-gauge">
-                                <svg viewBox="0 0 200 140" class="gauge-svg">
-                                    <!-- Background arc outline -->
-                                    <path d="M 30 120 A 80 80 0 0 1 170 120" stroke="#e0e0e0" stroke-width="12" fill="none" stroke-linecap="round"/>
-                                    
-                                    <!-- Red arc (left side - 0-33%) -->
-                                    <path d="M 30 120 A 80 80 0 0 1 70 45" stroke="#F44336" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
-                                    
-                                    <!-- Yellow arc (middle - 33-67%) -->
-                                    <path d="M 70 45 A 80 80 0 0 1 130 45" stroke="#FFC107" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
-                                    
-                                    <!-- Green arc (right side - 67-100%) -->
-                                    <path d="M 130 45 A 80 80 0 0 1 170 120" stroke="#4CAF50" stroke-width="12" fill="none" stroke-linecap="round" class="gauge-arc"/>
-                                    
-                                    <!-- Needle -->
-                                    <g id="needle" class="needle">
-                                        <circle cx="100" cy="120" r="6" fill="white" stroke="#333" stroke-width="2"/>
-                                        <line x1="100" y1="120" x2="100" y2="35" stroke="#333" stroke-width="3" stroke-linecap="round"/>
-                                        <polygon points="100,32 97,40 103,40" fill="#333"/>
-                                    </g>
-                                    
-                                    <!-- Center dot -->
-                                    <circle cx="100" cy="120" r="9" fill="white" stroke="#333" stroke-width="2"/>
-                                    <circle cx="100" cy="120" r="5" fill="#667eea"/>
-                                </svg>
-                            </div>
-                            
+                            <svg viewBox="0 0 200 120" class="gauge">
+                                <path d="M20,100 A80,80 0 0,1 180,100" fill="none" stroke="#eee" stroke-width="15" />
+                                <path id="gaugePath" d="M20,100 A80,80 0 0,1 180,100" fill="none" stroke="url(#gradient)" stroke-width="15" />
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#f44336" />
+                                        <stop offset="50%" style="stop-color:#ffeb3b" />
+                                        <stop offset="100%" style="stop-color:#4caf50" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
                             <div class="score-display">
-                                <div class="score-number" id="scoreNumber">--</div>
-                                <div class="score-label" id="scoreLabel">CALCULATING...</div>
+                                <span class="score-value" id="scoreNumber">--</span>
+                                <span class="score-status" id="scoreLabel">CALCULATING...</span>
                             </div>
                         </div>
 
@@ -132,5 +124,38 @@
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/trust-score.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setupAccountMenu();
+        });
+        
+        function setupAccountMenu() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const accountBtn = document.getElementById('accountBtn');
+            const accountDropdown = document.getElementById('accountDropdown');
+            if (accountBtn && accountDropdown) {
+                accountBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    accountDropdown.style.display = accountDropdown.style.display === 'none' ? 'block' : 'none';
+                });
+
+                document.addEventListener('click', () => {
+                    accountDropdown.style.display = 'none';
+                });
+
+                fetch('/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                .then(res => res.json())
+                .then(user => {
+                    const accountEmail = document.getElementById('accountEmail');
+                    if (accountEmail) accountEmail.textContent = user.email;
+                })
+                .catch(err => console.error('Error loading email:', err));
+            }
+        }
+    </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     loadDatasets();
     setupEventListeners();
+    loadUserEmail();
 });
 
 async function loadDatasets() {
@@ -43,10 +44,12 @@ function displayDatasets(datasets) {
     
     if (datasets.length === 0) {
         container.innerHTML = '';
+        container.style.display = 'none';
         emptyState.style.display = 'block';
         return;
     }
     
+    container.style.display = 'grid';
     emptyState.style.display = 'none';
     container.innerHTML = datasets.map(dataset => `
         <div class="dataset-card">
@@ -129,16 +132,54 @@ function setupEventListeners() {
         });
     }
     
-    const backBtn = document.getElementById('backBtn');
-    if (backBtn) {
-        backBtn.addEventListener('click', () => {
+    const uploadBtn = document.getElementById('uploadBtn');
+    if (uploadBtn) {
+        uploadBtn.addEventListener('click', () => {
             window.location.href = 'upload.html';
+        });
+    }
+
+    const accountBtn = document.getElementById('accountBtn');
+    const accountDropdown = document.getElementById('accountDropdown');
+    if (accountBtn && accountDropdown) {
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            accountDropdown.style.display = accountDropdown.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.addEventListener('click', () => {
+            accountDropdown.style.display = 'none';
         });
     }
 }
 
+async function loadUserEmail() {
+    try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        const response = await fetch('/auth/me', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            const accountEmail = document.getElementById('accountEmail');
+            if (accountEmail) {
+                accountEmail.textContent = user.email;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading user email:', error);
+    }
+}
+
 function showEmptyState() {
-    document.getElementById('datasetsContainer').innerHTML = '';
+    const container = document.getElementById('datasetsContainer');
+    container.innerHTML = '';
+    container.style.display = 'none';
     document.getElementById('emptyState').style.display = 'block';
 }
 

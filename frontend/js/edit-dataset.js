@@ -175,10 +175,9 @@ async function saveChanges() {
         }
 
         const result = await response.json();
-        
-        // Show the actual change description instead of generic message
         const changeMsg = result.change_description || `Version ${result.version_number} created`;
         showStatus(`✓ Changes saved! ${changeMsg}`, 'success');
+        
         document.getElementById('descriptionInput').value = '';
         
         // Update original content
