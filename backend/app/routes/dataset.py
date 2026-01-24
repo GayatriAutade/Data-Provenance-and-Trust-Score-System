@@ -14,6 +14,8 @@ from ..utils.diff_utils import get_diff_summary, get_detailed_diff
 from ..utils.trust_score import calculate_trust_score
 import os
 import shutil
+import io
+import PyPDF2
 from datetime import datetime, timezone
 from pydantic import BaseModel
 
@@ -21,6 +23,18 @@ router = APIRouter(prefix="/datasets", tags=["Datasets"])
 
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+def extract_text_from_pdf(file_content: bytes) -> str:
+    """Extract text from PDF bytes"""
+    try:
+        pdf_reader = PyPDF2.PdfReader(io.BytesIO(file_content))
+        text = ""
+        for page in pdf_reader.pages:
+            text += page.extract_text() + "\n"
+        return text.strip()
+    except Exception as e:
+        print(f"PDF extraction error: {e}")
+        return ""
 
 class EditDatasetRequest(BaseModel):
     content: str
@@ -164,10 +178,13 @@ async def upload_dataset(
         db.refresh(dataset)
         
         # Create initial version (Version 1)
-        try:
-            content_str = file_content.decode('utf-8')
-        except UnicodeDecodeError:
-            content_str = file_content.decode('latin-1') # Fallback for binary/other files
+        if file.filename.lower().endswith('.pdf'):
+            content_str = extract_text_from_pdf(file_content)
+        else:
+            try:
+                content_str = file_content.decode('utf-8')
+            except UnicodeDecodeError:
+                content_str = file_content.decode('latin-1') # Fallback for binary/other files
 
         initial_version = DatasetVersion(
             dataset_id=dataset.id,
@@ -288,6 +305,31 @@ async def update_dataset(
         dataset.file_size = len(file_content)
         dataset.last_modified = datetime.now(timezone.utc)
         
+        # Create new version
+        if file.filename.lower().endswith('.pdf'):
+            content_str = extract_text_from_pdf(file_content)
+        else:
+            try:
+                content_str = file_content.decode('utf-8')
+            except UnicodeDecodeError:
+                content_str = file_content.decode('latin-1')
+
+        # Get the latest version number
+        latest_version = db.query(DatasetVersion).filter(
+            DatasetVersion.dataset_id == dataset_id
+        ).order_by(DatasetVersion.version_number.desc()).first()
+        
+        next_version = (latest_version.version_number + 1) if latest_version else 1
+        
+        new_version = DatasetVersion(
+            dataset_id=dataset.id,
+            version_number=next_version,
+            content=content_str,
+            change_description=f"File updated via upload: {file.filename}",
+            created_by=current_user.id
+        )
+        db.add(new_version)
+        
         db.commit()
         db.refresh(dataset)
         
@@ -342,47 +384,23 @@ def get_dataset_content(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Get dataset file content for editing - with size limit"""
+    """Get latest dataset version content for editing"""
     dataset = get_dataset_with_access(dataset_id, current_user.id, db, 'view')
     
-    # Limit file size to 10MB for in-browser editing
-    MAX_EDIT_SIZE = 10 * 1024 * 1024
-    if dataset.file_size > MAX_EDIT_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File too large to edit in browser (Max 10MB). Current size: {dataset.file_size / 1024 / 1024:.2f}MB"
-        )
+    # Get latest version
+    latest_version = db.query(DatasetVersion).filter(
+        DatasetVersion.dataset_id == dataset_id
+    ).order_by(DatasetVersion.version_number.desc()).first()
     
-    try:
-        # Try UTF-8 first (most common)
-        try:
-            with open(dataset.file_path, "r", encoding="utf-8") as f:
-                content = f.read()
-        except UnicodeDecodeError:
-            # Try other common encodings
-            for encoding in ["latin-1", "iso-8859-1", "cp1252", "utf-16"]:
-                try:
-                    with open(dataset.file_path, "r", encoding=encoding) as f:
-                        content = f.read()
-                    break
-                except UnicodeDecodeError:
-                    continue
-            else:
-                # If all encodings fail, read as binary and decode with errors ignored
-                with open(dataset.file_path, "r", encoding="utf-8", errors="ignore") as f:
-                    content = f.read()
-        
-        return {
-            "id": dataset.id,
-            "filename": dataset.original_filename,
-            "content": content,
-            "file_type": dataset.original_filename.split('.')[-1].lower()
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to read file: {str(e)}"
-        )
+    if not latest_version:
+        raise HTTPException(status_code=404, detail="No versions found for this dataset")
+    
+    return {
+        "id": dataset.id,
+        "filename": dataset.original_filename,
+        "content": latest_version.content,
+        "file_type": dataset.original_filename.split('.')[-1].lower()
+    }
 
 @router.post("/{dataset_id}/save-version")
 def save_dataset_version(
