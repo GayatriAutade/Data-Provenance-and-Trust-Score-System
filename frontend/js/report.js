@@ -123,14 +123,15 @@ function populateLoggedActions(dataset, versions, verifyData) {
         tbody.appendChild(row);
     });
     
-    // If tampered, add a Tampering Detected row
-    if (!verifyData.is_authentic) {
+    // If tampered, add a Tampering Detected row with the last modifier info
+    if (!verifyData.is_authentic && sortedVersions.length > 0) {
+        const lastVersion = sortedVersions[sortedVersions.length - 1];
         const tamperedRow = document.createElement('tr');
         tamperedRow.innerHTML = `
             <td>${formatTime(new Date())}</td>
-            <td><i class="fas fa-exclamation-triangle"></i> <strong>Accessed</strong></td>
-            <td>Unknown User</td>
-            <td class="tampering-text">Tampering Detected!</td>
+            <td><i class="fas fa-exclamation-triangle"></i> <strong>Tampering Detected</strong></td>
+            <td>${lastVersion.created_by_email || 'Unknown'}</td>
+            <td class="tampering-text">Hash Mismatch</td>
             <td><i class="fas fa-exclamation-triangle" style="color: #d9534f;"></i></td>
         `;
         tbody.appendChild(tamperedRow);
@@ -172,15 +173,17 @@ function populateTimeline(dataset, versions, verifyData) {
         timeline.appendChild(item);
     });
     
-    // Tampering alert
+    // Tampering alert with actual user if exists
     if (!verifyData.is_authentic) {
+        const lastVersion = sortedVersions.length > 0 ? sortedVersions[sortedVersions.length - 1] : null;
         const alertItem = document.createElement('div');
         alertItem.className = 'timeline-item alert';
+        const userDisplay = lastVersion ? lastVersion.created_by_email : 'UNKNOWN USER';
         alertItem.innerHTML = `
             <span class="time">${formatTime(new Date())}</span>
             <div class="dot alert"></div>
             <div class="content">
-                <i class="fas fa-exclamation-triangle"></i> Accessed by <span class="actor alert">UNKNOWN USER</span>
+                <i class="fas fa-exclamation-triangle"></i> Hash Mismatch Detected by <span class="actor alert">${userDisplay}</span>
             </div>
         `;
         timeline.appendChild(alertItem);
@@ -452,63 +455,129 @@ function setupEventListeners() {
             doc.line(20, yPos + 2, pageWidth - 20, yPos + 2);
             yPos += 12;
 
+            // Define column positions and widths for better layout
+            const leftMargin = 15;
+            const colTimestamp = leftMargin;
+            const colTimestampWidth = 32;
+            const colAction = colTimestamp + colTimestampWidth;
+            const colActionWidth = 60;
+            const colActor = colAction + colActionWidth;
+            const colActorWidth = 50;
+            const colStatus = colActor + colActorWidth;
+            const rightMargin = pageWidth - 15;
+
             // Table Header
-            doc.setFillColor(240, 240, 240);
-            doc.rect(20, yPos, pageWidth - 40, 8, 'F');
-            doc.setFontSize(10);
-            doc.setTextColor(100, 100, 100);
-            doc.text('Timestamp', 25, yPos + 6);
-            doc.text('Action', 70, yPos + 6);
-            doc.text('Actor', 120, yPos + 6);
-            doc.text('Status', 170, yPos + 6);
-            yPos += 15;
+            doc.setFillColor(36, 59, 122);
+            doc.rect(leftMargin, yPos - 6, rightMargin - leftMargin, 10, 'F');
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text('Timestamp', colTimestamp + 2, yPos);
+            doc.text('Action', colAction + 2, yPos);
+            doc.text('Actor', colActor + 2, yPos);
+            doc.text('Status', colStatus + 2, yPos);
+            yPos += 12;
 
             doc.setTextColor(50, 50, 50);
             doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+
+            function drawTableRow(timestamp, action, actor, status, statusColor = [76, 175, 80]) {
+                if (yPos > 270) { doc.addPage(); yPos = 20; }
+                
+                const currentY = yPos;
+                
+                // Truncate long text instead of wrapping to keep single line
+                const truncateText = (text, maxLength) => {
+                    if (text.length > maxLength) {
+                        return text.substring(0, maxLength - 3) + '...';
+                    }
+                    return text;
+                };
+                
+                const truncatedAction = truncateText(action, 45);
+                const truncatedActor = truncateText(actor, 35);
+                const rowHeight = 8;
+
+                // Draw cell backgrounds
+                doc.setFillColor(249, 249, 249);
+                doc.rect(leftMargin, currentY - 4, rightMargin - leftMargin, rowHeight, 'F');
+                
+                // Draw cell borders
+                doc.setDrawColor(220, 220, 220);
+                doc.setLineWidth(0.3);
+                doc.line(leftMargin, currentY + rowHeight - 4, rightMargin, currentY + rowHeight - 4);
+                
+                // Draw column separators
+                doc.line(colAction - 2, currentY - 4, colAction - 2, currentY + rowHeight - 4);
+                doc.line(colActor - 2, currentY - 4, colActor - 2, currentY + rowHeight - 4);
+                doc.line(colStatus - 2, currentY - 4, colStatus - 2, currentY + rowHeight - 4);
+
+                // Render timestamp
+                doc.setTextColor(50, 50, 50);
+                doc.setFont('helvetica', 'normal');
+                doc.text(timestamp, colTimestamp + 2, currentY);
+                
+                // Render action column
+                doc.text(truncatedAction, colAction + 2, currentY);
+                
+                // Render actor column
+                doc.text(truncatedActor, colActor + 2, currentY);
+                
+                // Render status
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
+                doc.text(status, colStatus + 2, currentY);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(50, 50, 50);
+                
+                yPos += rowHeight + 2;
+            }
 
             // 1. Ingested
-            if (yPos > 280) { doc.addPage(); yPos = 20; }
-            doc.text(formatDate(dataset.upload_date), 25, yPos);
-            doc.text('Ingested (Original Upload)', 70, yPos);
-            doc.text('System', 120, yPos);
-            doc.setTextColor(76, 175, 80);
-            doc.text('Valid', 170, yPos);
-            doc.setTextColor(50, 50, 50);
-            yPos += 10;
+            drawTableRow(
+                formatDate(dataset.upload_date),
+                'Ingested (Original Upload)',
+                'System',
+                'Valid'
+            );
 
             // 2. Versions (sorted chronologically)
             const sortedVersions = [...versions].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
             
-            sortedVersions.forEach((v, i) => {
-                if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.text(formatDate(v.created_at), 25, yPos);
+            sortedVersions.forEach((v) => {
+                let actionDesc = 'Data Modified';
+                if (v.change_description) {
+                    if (v.change_description.includes('Rollback')) {
+                        actionDesc = 'Rollback';
+                    } else if (v.change_description.includes('Lines')) {
+                        const match = v.change_description.match(/(\d+)/);
+                        if (match) {
+                            actionDesc = `${match[1]} lines changed`;
+                        }
+                    } else {
+                        actionDesc = v.change_description.substring(0, 30);
+                    }
+                }
                 
-                // Wrap action text if too long
-                const actionText = v.change_description || 'Transformed Data';
-                const wrappedAction = doc.splitTextToSize(actionText, 45);
-                doc.text(wrappedAction, 70, yPos);
-                
-                // Wrap actor email if too long
-                const actorEmail = v.created_by_email || 'User';
-                const wrappedActor = doc.splitTextToSize(actorEmail, 45);
-                doc.text(wrappedActor, 120, yPos);
-                
-                doc.setTextColor(76, 175, 80);
-                doc.text('Valid', 170, yPos);
-                doc.setTextColor(50, 50, 50);
-                
-                yPos += Math.max(wrappedAction.length, wrappedActor.length) * 7;
+                drawTableRow(
+                    formatDate(v.created_at),
+                    actionDesc,
+                    v.created_by_email || 'User',
+                    'Valid'
+                );
             });
 
             // 3. Tamper Alert
             if (!isAuthentic) {
-                if (yPos > 280) { doc.addPage(); yPos = 20; }
-                doc.setTextColor(217, 83, 79);
-                doc.setFont('helvetica', 'bold');
-                doc.text(formatDate(new Date()), 25, yPos);
-                doc.text('UNAUTHORIZED ACCESS', 70, yPos);
-                doc.text('UNKNOWN', 120, yPos);
-                doc.text('TAMPERED', 170, yPos);
+                const lastModifier = sortedVersions.length > 0 ? (sortedVersions[sortedVersions.length - 1].created_by_email || 'Unknown') : 'Unknown';
+                drawTableRow(
+                    formatDate(new Date()),
+                    'Hash Mismatch Detected',
+                    lastModifier,
+                    'TAMPERED',
+                    [217, 83, 79]
+                );
             }
 
             // Footer (on every page if needed, but here just at the end)

@@ -138,78 +138,41 @@ main {
 
 /* Gauge Styles */
 .gauge-container {
-    text-align: center;
-    margin-bottom: 50px;
-    padding: 40px;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-}
-
-.gauge-container.trust-high {
-    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
-}
-
-.gauge-container.trust-moderate {
-    background: linear-gradient(135deg, #FFF9E6 0%, #FFE0B2 100%);
-}
-
-.gauge-container.trust-low {
-    background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
-}
-
-.gauge-container.trust-critical {
-    background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
-}
-
-.circular-gauge {
-    width: 380px;
-    height: 240px;
-    margin: 0 auto 30px;
     position: relative;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    margin-bottom: 50px;
 }
 
-.gauge-svg {
-    width: 100%;
-    height: 100%;
-}
-
-.gauge-arc {
-    transition: stroke-dasharray 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
-}
-
-.progress-arc {
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
-    transition: stroke-dasharray 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
-}
-
-#needle {
-    transform-origin: 100px 100px;
-    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+.gauge {
+    width: 240px;
+    height: 140px;
 }
 
 .score-display {
-    margin-top: 20px;
+    position: absolute;
+    top: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
 }
 
-.score-number {
-    font-size: 56px;
+.score-value {
+    display: block;
+    font-size: 3rem;
     font-weight: bold;
-    background: linear-gradient(135deg, #364558 0%, #FFD993 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: -2px;
+    color: #4caf50;
+    line-height: 1;
 }
 
-.score-label {
-    font-size: 16px;
-    font-weight: 700;
-    color: #364558;
-    margin-top: 8px;
-    letter-spacing: 1.5px;
+.score-status {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #666;
+    margin-top: 5px;
 }
 
 /* Trust Factors */
@@ -387,12 +350,20 @@ main {
     }
 
     .gauge {
-        width: 250px;
-        height: 150px;
+        width: 200px;
+        height: 120px;
     }
 
-    .score-number {
-        font-size: 36px;
+    .score-display {
+        top: 50px;
+    }
+
+    .score-value {
+        font-size: 2.5rem;
+    }
+
+    .score-status {
+        font-size: 0.95rem;
     }
 
     .dataset-info {
@@ -410,4 +381,48 @@ main {
     .factor {
         grid-template-columns: 100px 1fr 40px;
     }
+}
+
+.account-menu {
+    position: relative;
+}
+
+.account-btn {
+    padding: 10px 14px;
+    background: rgba(255, 217, 147, 0.2);
+    color: #FFD993;
+    border: 1px solid #FFD993;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.account-btn:hover {
+    background: rgba(255, 217, 147, 0.3);
+}
+
+.account-icon {
+    font-size: 18px;
+}
+
+.account-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 200px;
+    z-index: 1000;
+}
+
+.account-email {
+    padding: 12px 16px;
+    color: #364558;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    word-break: break-all;
 }

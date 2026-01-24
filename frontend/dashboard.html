@@ -14,7 +14,15 @@
                 <span class="logo-text">DataProve</span>
             </div>
             <div class="nav-links">
-                <button id="backBtn" class="btn nav-btn">Upload Dataset</button>
+                <button id="uploadBtn" class="btn nav-btn">Upload Dataset</button>
+                <div class="account-menu">
+                    <button id="accountBtn" class="btn nav-btn account-btn">
+                        <span class="account-icon">👤</span>
+                    </button>
+                    <div id="accountDropdown" class="account-dropdown" style="display: none;">
+                        <div class="account-email" id="accountEmail">Loading...</div>
+                    </div>
+                </div>
                 <button id="logoutBtn" class="btn nav-btn logout-btn">Logout</button>
             </div>
         </div>
@@ -26,14 +34,16 @@
                 <h1>My Datasets</h1>
             </div>
 
-            <div id="loadingSpinner" class="spinner"></div>
-            
-            <div id="datasetsContainer" class="datasets-container">
-                <!-- Datasets will be loaded here -->
-            </div>
+            <div id="contentWrapper">
+                <div id="loadingSpinner" class="spinner"></div>
+                
+                <div id="datasetsContainer" class="datasets-container" style="display: none;">
+                    <!-- Datasets will be loaded here -->
+                </div>
 
-            <div id="emptyState" class="empty-state">
-                <p>No datasets uploaded yet. <a href="upload.html">Upload one now</a></p>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <p>No datasets uploaded yet. <a href="upload.html">Upload one now</a></p>
+                </div>
             </div>
         </main>
     </div>

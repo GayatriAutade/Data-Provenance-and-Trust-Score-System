@@ -170,17 +170,17 @@ function renderDiff(data, container) {
     
     if (version_number === 1) {
         // Special display for Version 1 (Initial commit)
-        const maxLines = 10;
+        const maxLines = 15;
         const lines = current_content.split('\n');
         let displayContent = lines.slice(0, maxLines).join('\n');
         
         if (lines.length > maxLines) {
-            displayContent += '\n...';
+            displayContent += `\n... (${lines.length - maxLines} more lines)`;
         }
         
         container.innerHTML = `
             <div class="version-content-block">
-                <h4>Initial File Content</h4>
+                <h4>Initial File Content (${lines.length} lines total)</h4>
                 <div class="diff-code">
                     <pre><code>${escapeHtml(displayContent)}</code></pre>
                 </div>
@@ -194,39 +194,64 @@ function renderDiff(data, container) {
         return;
     }
 
-    // Process diff for Previous Version (Unchanged + Removed)
-    const prevHtml = diff
-        .filter(line => line.type !== 'added')
-        .map(line => {
-            const className = line.type === 'removed' ? 'line-removed-highlight' : '';
-            return `<div class="${className}">${escapeHtml(line.line)}</div>`;
-        }).join('');
+    // If we have diff data, display only changed lines
+    if (diff && diff.length > 0) {
+        // Filter only changed lines (added or removed)
+        const changedLines = diff.filter(line => line.type !== 'unchanged');
+        
+        if (changedLines.length === 0) {
+            container.innerHTML = '<div class="diff-no-changes">No content changes detected</div>';
+            return;
+        }
+        
+        // Process diff for Previous Version (Removed lines)
+        const prevHtml = diff
+            .filter(line => line.type === 'removed')
+            .map(line => `<div class="line-removed-highlight">${escapeHtml(line.line)}</div>`)
+            .join('');
 
-    // Process diff for Current Version (Unchanged + Added)
-    const currentHtml = diff
-        .filter(line => line.type !== 'removed')
-        .map(line => {
-            const className = line.type === 'added' ? 'line-added-highlight' : '';
-            return `<div class="${className}">${escapeHtml(line.line)}</div>`;
-        }).join('');
+        // Process diff for Current Version (Added lines)
+        const currentHtml = diff
+            .filter(line => line.type === 'added')
+            .map(line => `<div class="line-added-highlight">${escapeHtml(line.line)}</div>`)
+            .join('');
 
-    // Display Previous and Current version content
-    container.innerHTML = `
-        <div class="version-diff-grid">
-            <div class="version-content-block version-prev">
-                <h4>PREVIOUS VERSION</h4>
-                <div class="diff-code scrollable">
-                    <div class="content-text">${prevHtml || '(Empty)'}</div>
+        // Display side-by-side comparison of only changed lines
+        container.innerHTML = `
+            <div class="version-diff-grid">
+                <div class="version-content-block version-prev">
+                    <h4>REMOVED LINES (${diff.filter(l => l.type === 'removed').length})</h4>
+                    <div class="diff-code scrollable">
+                        <div class="content-text">${prevHtml || '(No lines removed)'}</div>
+                    </div>
+                </div>
+                <div class="version-content-block version-current">
+                    <h4>ADDED LINES (${diff.filter(l => l.type === 'added').length})</h4>
+                    <div class="diff-code scrollable">
+                        <div class="content-text">${currentHtml || '(No lines added)'}</div>
+                    </div>
                 </div>
             </div>
-            <div class="version-content-block version-current">
-                <h4>CURRENT VERSION</h4>
-                <div class="diff-code scrollable">
-                    <div class="content-text">${currentHtml || '(Empty)'}</div>
+        `;
+    } else {
+        // Fallback: display full current content
+        const maxLines = 15;
+        const lines = current_content.split('\n');
+        let displayContent = lines.slice(0, maxLines).join('\n');
+        
+        if (lines.length > maxLines) {
+            displayContent += `\n... (${lines.length - maxLines} more lines)`;
+        }
+        
+        container.innerHTML = `
+            <div class="version-content-block">
+                <h4>Current Version (${lines.length} lines total)</h4>
+                <div class="diff-code">
+                    <pre><code>${escapeHtml(displayContent)}</code></pre>
                 </div>
             </div>
-        </div>
-    `;
+        `;
+    }
 }
 
 function setupEventListeners() {
